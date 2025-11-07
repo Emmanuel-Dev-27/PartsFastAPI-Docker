@@ -1,0 +1,153 @@
+body {
+    background-image: url(https://mir-s3-cdn-cf.behance.net/project_modules/fs/e551a584053247.5d502c08edb57.jpg);
+    background-size: cover;
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    height: 100vh;
+    background-color: #000000;
+    
+}
+    /* Sidebar */
+.sidebar {
+    width: 220px;
+    background-color: #000000;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    transition: width 0.3s ease;
+}
+
+.sidebar.collapsed {
+    width: 60px;
+}
+
+.sidebar h2 {
+    margin-bottom: 30px;
+    text-align:center;
+    font-size: 20px;
+}
+
+.sidebar.collapsed h2 {
+    display: none;
+}
+
+.sidebar button {
+    background: none;
+    border: none;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s;
+}
+
+.sidebar button:hover {
+    background-color: #a34646a2; 
+    box-shadow: rgb(248, 1, 1) 0 0 30px;
+    border-radius: 30px;
+}
+
+.toggle-btn {
+    background-color: #1abc9c;
+    text-align: center;
+    border: none;
+    color: white;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+/* estilos al colapsar el sidebar */
+.sidebar.collapsed {
+    width: 60px;
+}
+
+.sidebar.collapsed h2 {
+    display: none;
+}
+
+/* ocultar etiquetas de los botones en modo colapsado, mantener el toggle visible */
+.sidebar.collapsed button {
+    font-size: 0;
+    padding: 10px 0;
+}
+
+.sidebar.collapsed .toggle-btn {
+    font-size: 18px;
+    padding: 10px;
+}
+
+.sidebar-logo {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    display: block;
+}
+
+/* Ajustes cuando el sidebar está colapsado */
+.sidebar.collapsed .sidebar-logo {
+    width: 40px;
+    height: 40px;
+    margin: 8px auto;
+}
+
+    /* Main content */
+.main {
+    flex: 1;
+    padding: 30px;
+    transition: margin-left 0.3s ease;
+    display: flex;              /* convierte main en contenedor flex */
+    align-items: center;        /* centra verticalmente */
+    justify-content: center;    /* centra horizontalmente */
+    height: 100%;               /* toma la altura del viewport (heredada del body) */
+    box-sizing: border-box;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+input, select {
+    display: block;
+    margin: 10px 0;
+    padding: 8px;
+    width: 93%;
+    max-width: 400px;
+}
+
+.btn {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    margin-top: 10px;
+    display: inline-block;      /* permite centrar con margin auto */
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.formulario {
+    background-color: rgba(87, 87, 87, 0.596);
+    padding: 35px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    max-width: 500px;
+    width: 100%;
+    text-align: center;         /* centra contenido inline como el botón */
+}
+
+h2 {
+    color: white;
+}

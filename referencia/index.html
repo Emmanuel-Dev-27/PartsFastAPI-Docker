@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Facturación</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="shortcut icon" href="img/logo-de-autocare.png" type="image/x-icon">
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+    <img src="img/logo-de-autocare.png" alt="logo" class="sidebar-logo">
+    <button class="toggle-btn" onclick="toggleSidebar()"> ☰</button>
+    <h2 class="titulos">Menú</h2>
+    <button onclick="mostrarSeccion('login')">Iniciar sesión</button>
+    <button onclick="mostrarSeccion('registrar')">Registrar</button>
+    <button onclick="mostrarSeccion('vender')">Vender</button>
+</div>
+
+<div class="main" id="main">
+    
+
+    <!-- Vender -->
+    <div id="vender" class="section">
+        <div class="formulario"> 
+            <h2 class="titulos">Vender Producto</h2>
+                <select>
+                    <option>Seleccionar producto</option>
+                    <option>Laptop</option>
+                    <option>Monitor</option>
+                </select>
+            <input type="number" placeholder="Cantidad" min="0" oninput="validarcantidad(this)">
+            <button class="btn">Agregar a factura</button>
+        </div>
+    </div>
+
+        <!-- Registrar -->
+    <div id="registrar" class="section">
+        <div class="formulario">
+        <h2 class="titulos">Registrar Producto</h2>
+            <input type="text" placeholder="Nombre del producto">
+            <input type="number" placeholder="Precio" min="0" oninput="validarcantidad(this)">
+            <input type="text" placeholder="Categoría">
+            <button class="btn">Guardar</button>
+        </div>
+    </div>
+
+    <!-- Login -->
+    <div id="login" class="section active">
+        <div class="formulario">
+            <h2 class="titulos">Iniciar Sesión</h2>
+            <input type="text" placeholder="Usuario">
+            <input type="password" placeholder="Contraseña">
+            <button class="btn">Entrar</button>
+        </div>
+    </div>
+</div>
+
+<script src="index.js"></script>
+</body>
+</html>
