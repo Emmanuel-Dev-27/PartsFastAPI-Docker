@@ -1,7 +1,3 @@
-from fastapi import FastAPI
+from app.main import app
 
-app = FastAPI()
-
-@app.get("/")
-async def root():
-  return {"message": "hola mundo"}
+# Este archivo mantiene compatibilidad para ejecutar desde la raíz

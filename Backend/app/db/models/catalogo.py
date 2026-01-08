@@ -1,0 +1,56 @@
+from typing import Optional, List
+from sqlmodel import Field, SQLModel, Relationship
+
+
+# --- MÓDULO DE CATÁLOGO ---
+
+
+class Marca(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    nombre: str = Field(index=True)
+    productos: List["Producto"] = Relationship(back_populates="marca")
+
+
+class Categoria(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    nombre: str
+    productos: List["Producto"] = Relationship(back_populates="categoria")
+
+
+# Mantengo compatibilidad: Vehiculo y Compatibilidad en archivo propio o aquí
+
+
+class Compatibilidad(SQLModel, table=True):
+    id_producto: Optional[int] = Field(default=None, foreign_key="producto.id", primary_key=True)
+    id_vehiculo: Optional[int] = Field(default=None, foreign_key="vehiculo.id", primary_key=True)
+    notas: Optional[str] = None
+
+
+class Vehiculo(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    marca: str = Field(index=True)
+    modelo: str = Field(index=True)
+    anio_desde: int
+    anio_hasta: int
+    productos_compatibles: List["Producto"] = Relationship(
+        back_populates="vehiculos_compatibles", link_model=Compatibilidad
+    )
+
+
+class Producto(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    sku: str = Field(unique=True, index=True)
+    codigo_fabricante: str
+    nombre: str
+    es_universal: bool = Field(default=False)
+    precio_venta: float
+    stock_minimo: int = Field(default=5)
+
+    id_marca: int = Field(foreign_key="marca.id")
+    id_categoria: int = Field(foreign_key="categoria.id")
+
+    marca: Optional[Marca] = Relationship(back_populates="productos")
+    categoria: Optional[Categoria] = Relationship(back_populates="productos")
+    vehiculos_compatibles: List[Vehiculo] = Relationship(
+        back_populates="productos_compatibles", link_model=Compatibilidad
+    )
