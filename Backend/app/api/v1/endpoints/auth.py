@@ -51,3 +51,9 @@ async def login(
 
     access_token = create_access_token(data={"sub": user.username}, expires_delta=timedelta(minutes=60))
     return {"access_token": access_token, "token_type": "bearer"}
+
+
+@router.get("/users", response_model=list[User])
+async def read_users(session: Session = Depends(get_session)):
+    users = session.exec(select(User)).all()
+    return users
