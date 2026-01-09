@@ -102,6 +102,7 @@ Backend/
 │ │ │ ├── inventario.py          # Modelos de inventario
 │ │ │ └── proveedor.py           # Modelos de proveedores
 │ │ └── session.py                 # Configuración de base de datos
+│ ├── initial_data.py              # Script de inicialización de datos
 │ └── main.py                        # Aplicación principal
 ├── tests/                             # Tests
 ├── .env.example                       # Ejemplo de variables de entorno
@@ -142,6 +143,17 @@ Backend/
    cp .env.example .env
    # Editar .env con tus configuraciones (SECRET_KEY, DATABASE_URL, etc.)
    ```
+
+5. **Inicializar datos (Crear Superusuario)**
+   
+   Ejecutar el script de inicialización para crear el usuario administrador por defecto si no existe.
+   ```bash
+   python -m app.initial_data
+   ```
+   Esto creará el usuario:
+   - **Username**: `admin`
+   - **Password**: `admin`
+
 
 ## ⚙️ Configuración
 
@@ -198,6 +210,14 @@ curl -X POST "http://localhost:8000/api/v1/auth/login" \
 ```
 
 ## 📡 API Endpoints
+
+### Autenticación (`/api/v1/auth`)
+
+| Método | Endpoint | Descripción | Auth | Rol |
+|--------|----------|-------------|------|-----|
+| POST | `/register` | Registrar nuevo usuario | No | - |
+| POST | `/login` | Iniciar sesión (token) | No | - |
+| GET | `/users` | Listar todos los usuarios | No | - |
 
 ### Clientes (`/api/v1/clientes`)
 
