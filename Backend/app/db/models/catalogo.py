@@ -54,3 +54,6 @@ class Producto(SQLModel, table=True):
     vehiculos_compatibles: List[Vehiculo] = Relationship(
         back_populates="productos_compatibles", link_model=Compatibilidad
     )
+    
+    # Relación con inventario
+    inventario: Optional["Inventario"] = Relationship(back_populates="producto")

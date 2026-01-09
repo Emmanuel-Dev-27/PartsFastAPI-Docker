@@ -5,7 +5,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlmodel import select
 
 from app.db.session import get_session
-from app.db.models.auth import User, UserCreate
+from app.db.models.auth import User, UserCreate, UserRole
 from app.auth.security import verify_password, create_access_token, get_password_hash
 
 from sqlmodel import Session
@@ -21,7 +21,13 @@ async def register_user(user_in: UserCreate, session: Session = Depends(get_sess
         raise HTTPException(status_code=400, detail="El nombre de usuario ya existe")
 
     hashed = get_password_hash(user_in.password)
-    user = User(username=user_in.username, email=user_in.email, full_name=user_in.full_name or None, hashed_password=hashed)
+    user = User(
+        username=user_in.username, 
+        email=user_in.email, 
+        full_name=user_in.full_name or None, 
+        hashed_password=hashed,
+        role=user_in.role or UserRole.VENDEDOR
+    )
     session.add(user)
     session.commit()
     session.refresh(user)

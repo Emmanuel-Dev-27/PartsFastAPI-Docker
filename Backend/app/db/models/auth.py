@@ -1,5 +1,13 @@
 from typing import Optional
+from enum import Enum
 from sqlmodel import Field, SQLModel
+
+
+class UserRole(str, Enum):
+    ADMIN = "ADMIN"
+    VENDEDOR = "VENDEDOR"
+    ALMACENISTA = "ALMACENISTA"
+    GERENTE = "GERENTE"
 
 
 class User(SQLModel, table=True):
@@ -9,6 +17,7 @@ class User(SQLModel, table=True):
     email: str = Field(unique=True)
     hashed_password: str
     disabled: bool = Field(default=False)
+    role: UserRole = Field(default=UserRole.VENDEDOR)
 
 
 class UserCreate(SQLModel):
@@ -16,6 +25,7 @@ class UserCreate(SQLModel):
     email: str
     password: str
     full_name: Optional[str] = None
+    role: Optional[UserRole] = UserRole.VENDEDOR
 
 
 class UserRead(SQLModel):
@@ -23,3 +33,4 @@ class UserRead(SQLModel):
     username: str
     email: str
     full_name: Optional[str] = None
+    role: UserRole
