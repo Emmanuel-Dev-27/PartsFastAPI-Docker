@@ -141,25 +141,24 @@ Backend/
 4. **Configurar variables de entorno**
    ```bash
    cp .env.example .env
-   # Editar .env con tus configuraciones
+   # Editar .env con tus configuraciones (SECRET_KEY, DATABASE_URL, etc.)
    ```
 
 ## ⚙️ Configuración
 
-Crea un archivo `.env` en la raíz del proyecto Backend con las siguientes variables:
+El sistema utiliza un archivo `.env` para gestionar variables críticas. Se incluye un archivo `.env.example` como plantilla.
 
 ```env
 # Base de datos
-DATABASE_URL=sqlite:///./database.db
+DATABASE_URL=sqlite:///./data.db
 
-# Seguridad
+# Seguridad (JWT)
 SECRET_KEY=tu-clave-secreta-super-segura-aqui
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=60
 
 # Aplicación
-PROJECT_NAME=Sistema de Autopartes
-VERSION=1.0.0
+PROJECT_NAME="Backend Autopartes"
 ```
 
 ## 💻 Uso
