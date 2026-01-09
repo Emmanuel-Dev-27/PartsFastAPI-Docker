@@ -48,15 +48,14 @@ Sistema backend completo para la gestión de inventario, ventas y proveedores de
 - **Recepción Automática**: Actualización automática del inventario al recibir mercancía
 - **Seguimiento**: Historial completo de órdenes por proveedor
 
-### � Gestión de Ventas
+###  Gestión de Ventas
 - **Registro de Ventas**: Proceso completo de venta con vinculación a cliente y vendedor
-- **Descuento Automático**: Reducción de stock inmediata al confirmar la venta
-- **Historial de Ventas**: Registro detallado de cada venta y sus items
-- **Puntos de Fidelidad**: Sistema automático de acumulación de puntos para clientes
-- **Trazabilidad**: Identificación del vendedor responsable de cada transacción
+- **Descuento Automático**: Reducción de stock inmediata### 9. Validaciones y Manejo de Errores ✅
+- **Excepciones de Negocio**: Clases personalizadas (`StockInsuficienteError`, etc.) para errores de dominio.
+- **Manejo Global**: Middleware que intercepta errores y devuelve JSON estandarizado.
+- **Logging Estructurado**: Registro detallado de peticiones y errores en consola/logs para debugging.
 
-### 👥 Gestión de Clientes
-- **Perfil de Cliente**: Datos de contacto, dirección e historial
+Se ha completado exitosamente la implementación de la infraestructura de **Validaciones, Manejo de Errores y Logging Estructurado**.
 - **Fidelización**: Seguimiento de puntos acumulados
 - **Historial de Compras**: Consulta rápida de compras previas por cliente
 
@@ -272,6 +271,12 @@ curl -X POST "http://localhost:8000/api/v1/auth/login" \
 | GET | `/inventario-analisis`| Análisis de rotación | Sí | Adm, Ger |
 | GET | `/financiero` | Resumen financiero | Sí | Adm, Ger |
 
+### Auditoría (`/api/v1/logs`)
+
+| Método | Endpoint | Descripción | Auth | Rol |
+|--------|----------|-------------|------|-----|
+| GET | `/` | Consultar logs de actividad | Sí | Adm |
+
 ### Roles y Permisos
 
 | Rol | Descripción | Permisos Clave |
@@ -313,6 +318,20 @@ curl -X POST "http://localhost:8000/api/v1/auth/login" \
 - **Cliente**: Información del cliente y puntos de fidelidad
 - **Venta**: Registro de transacción, total, cliente y vendedor
 - **DetalleVenta**: Items específicos de la venta con precios históricos
+### Auditoría y Notificaciones
+
+- **LogActividad**: Registro maestro de todas las acciones críticas para auditoría.
+
+### Manejo de Errores Estandarizado
+
+El sistema devuelve errores en un formato JSON consistente:
+```json
+{
+  "error": "TIPO_ERROR",
+  "message": "Descripción amigable",
+  "details": { ... }
+}
+```
 
 ## 🔐 Autenticación
 

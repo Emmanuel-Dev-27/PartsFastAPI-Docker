@@ -7,7 +7,11 @@ from app.db.models.venta import Venta, DetalleVenta, VentaCreate
 from app.db.models.catalogo import Producto
 from app.db.models.cliente import Cliente
 from app.crud.crud_inventario import registrar_movimiento, get_or_create_inventario
+from app.crud.crud_log import registrar_log
 from app.db.models.inventario import MovimientoCreate, TipoMovimiento
+from app.core.notifier import send_email_notification, trigger_webhook
+from app.core.exceptions import StockInsuficienteError, EntidadNoEncontradaError
+import asyncio
 
 
 def create_venta(session: Session, venta_in: VentaCreate, id_usuario: int) -> Venta:
@@ -16,7 +20,7 @@ def create_venta(session: Session, venta_in: VentaCreate, id_usuario: int) -> Ve
     if venta_in.id_cliente:
         cliente = session.get(Cliente, venta_in.id_cliente)
         if not cliente:
-            raise HTTPException(status_code=404, detail="Cliente no encontrado")
+            raise EntidadNoEncontradaError("Cliente", venta_in.id_cliente)
     
     # 2. Crear la venta inicial para obtener ID
     venta = Venta(
@@ -38,10 +42,7 @@ def create_venta(session: Session, venta_in: VentaCreate, id_usuario: int) -> Ve
         # Verificar stock
         inventario = get_or_create_inventario(session, producto.id)
         if inventario.cantidad_actual < det_in.cantidad:
-            raise HTTPException(
-                status_code=400, 
-                detail=f"Stock insuficiente para {producto.nombre}. Disponible: {inventario.cantidad_actual}"
-            )
+            raise StockInsuficienteError(producto.nombre, inventario.cantidad_actual, det_in.cantidad)
         
         subtotal = det_in.cantidad * producto.precio_venta
         
@@ -78,6 +79,27 @@ def create_venta(session: Session, venta_in: VentaCreate, id_usuario: int) -> Ve
         
     session.commit()
     session.refresh(venta)
+    
+    # 7. Registrar Actividad y Notificaciones
+    registrar_log(
+        session,
+        accion="VENTA_CREADA",
+        entidad="VENTA",
+        id_entidad=str(venta.id),
+        id_usuario=id_usuario,
+        detalles={"total": venta.total, "cliente_id": venta.id_cliente}
+    )
+    
+    # Notificaciones asíncronas (simuladas)
+    if cliente and cliente.email:
+        asyncio.create_task(send_email_notification(
+            cliente.email,
+            f"Confirmación de Compra #{venta.id}",
+            f"Gracias por su compra. El total fue de {venta.total}."
+        ))
+    
+    asyncio.create_task(trigger_webhook("venta_creada", {"venta_id": venta.id, "total": venta.total}))
+    
     return venta
 
 

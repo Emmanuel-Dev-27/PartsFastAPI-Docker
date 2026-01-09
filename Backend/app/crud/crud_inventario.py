@@ -3,6 +3,12 @@ from typing import Optional
 from sqlmodel import Session, select
 from fastapi import HTTPException
 
+from app.db.models.catalogo import Producto
+from app.crud.crud_log import registrar_log
+from app.core.notifier import send_email_notification
+from app.core.exceptions import StockInsuficienteError, EntidadNoEncontradaError, ValidacionError
+import asyncio
+
 from app.db.models.inventario import (
     Inventario,
     MovimientoInventario,
@@ -11,15 +17,14 @@ from app.db.models.inventario import (
     EstadoAlerta,
     MovimientoCreate,
 )
-from app.db.models.catalogo import Producto
 
 
 def get_or_create_inventario(session: Session, id_producto: int) -> Inventario:
     """Obtiene o crea el registro de inventario para un producto"""
     # Verificar que el producto existe
-    producto = session.get(Producto, id_producto)
+    produto = session.get(Producto, id_producto)
     if not producto:
-        raise HTTPException(status_code=404, detail="Producto no encontrado")
+        raise EntidadNoEncontradaError("Producto", id_producto)
     
     # Buscar inventario existente
     statement = select(Inventario).where(Inventario.id_producto == id_producto)
@@ -60,16 +65,14 @@ def registrar_movimiento(
         cantidad_nueva = cantidad_anterior + abs(movimiento_data.cantidad)
     elif movimiento_data.tipo_movimiento == TipoMovimiento.SALIDA:
         if cantidad_anterior < abs(movimiento_data.cantidad):
-            raise HTTPException(
-                status_code=400,
-                detail=f"Stock insuficiente. Disponible: {cantidad_anterior}, Solicitado: {abs(movimiento_data.cantidad)}"
-            )
+            producto = session.get(Producto, movimiento_data.id_producto)
+            raise StockInsuficienteError(producto.nombre, cantidad_anterior, abs(movimiento_data.cantidad))
         cantidad_nueva = cantidad_anterior - abs(movimiento_data.cantidad)
     elif movimiento_data.tipo_movimiento == TipoMovimiento.AJUSTE:
         # Para ajustes, la cantidad puede ser el nuevo valor total
         cantidad_nueva = movimiento_data.cantidad
     else:
-        raise HTTPException(status_code=400, detail="Tipo de movimiento no válido")
+        raise ValidacionError("Tipo de movimiento no válido")
     
     # Crear el movimiento
     movimiento = MovimientoInventario(
@@ -96,6 +99,21 @@ def registrar_movimiento(
     
     # Verificar si se debe crear alerta de stock bajo
     verificar_stock_bajo(session, movimiento_data.id_producto)
+    
+    # Registrar Actividad
+    registrar_log(
+        session,
+        accion=f"STOCK_{movimiento_data.tipo_movimiento}",
+        entidad="PRODUCTO",
+        id_entidad=str(movimiento_data.id_producto),
+        id_usuario=id_usuario,
+        detalles={
+            "tipo": movimiento_data.tipo_movimiento,
+            "cantidad": movimiento_data.cantidad,
+            "anterior": cantidad_anterior,
+            "nueva": cantidad_nueva
+        }
+    )
     
     return movimiento
 
@@ -154,7 +172,7 @@ def ajustar_stock(
 ) -> MovimientoInventario:
     """Realiza un ajuste manual de stock"""
     if nueva_cantidad < 0:
-        raise HTTPException(status_code=400, detail="La cantidad no puede ser negativa")
+        raise ValidacionError("La cantidad no puede ser negativa")
     
     movimiento_data = MovimientoCreate(
         id_producto=id_producto,
@@ -194,6 +212,13 @@ def verificar_stock_bajo(session: Session, id_producto: int) -> None:
             )
             session.add(alerta)
             session.commit()
+            
+            # Notificar Alerta de Stock Bajo
+            asyncio.create_task(send_email_notification(
+                "admin@autopartes.com",
+                f"ALERTA: Stock Bajo - {producto.nombre}",
+                f"El producto {producto.nombre} (SKU: {producto.sku}) ha bajado a {inventario.cantidad_actual} unidades. Mínimo: {producto.stock_minimo}"
+            ))
     else:
         # Stock suficiente - resolver alerta si existe
         if alerta_existente:
@@ -223,7 +248,7 @@ def resolver_alerta(
     """Marca una alerta como resuelta"""
     alerta = session.get(AlertaStock, id_alerta)
     if not alerta:
-        raise HTTPException(status_code=404, detail="Alerta no encontrada")
+        raise EntidadNoEncontradaError("Alerta", id_alerta)
     
     alerta.estado = EstadoAlerta.RESUELTA
     alerta.fecha_resolucion = datetime.now()
