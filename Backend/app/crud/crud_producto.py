@@ -1,8 +1,85 @@
-from sqlmodel import Session, select
+from typing import Optional, List
+from sqlmodel import Session, select, or_, func, desc, asc
+from app.db.models.catalogo import Producto, Marca, Categoria, Vehiculo, Compatibilidad
+from app.db.models.inventario import Inventario
 
-from app.db.models.catalogo import Producto
 
-
-def get_all_products(session: Session):
+def get_productos_paginados(
+    session: Session,
+    q: Optional[str] = None,
+    id_vehiculo: Optional[int] = None,
+    id_marca: Optional[int] = None,
+    id_categoria: Optional[int] = None,
+    ordenar_por: str = "nombre",
+    sentido: str = "asc",
+    offset: int = 0,
+    limit: int = 20
+):
+    """
+    Busca y filtra productos con paginación y ordenamiento.
+    """
     statement = select(Producto)
-    return session.exec(statement).all()
+
+    # 1. Filtros por Categoría y Marca
+    if id_marca:
+        statement = statement.where(Producto.id_marca == id_marca)
+    if id_categoria:
+        statement = statement.where(Producto.id_categoria == id_categoria)
+
+    # 2. Filtro de Compatibilidad por Vehículo
+    if id_vehiculo:
+        statement = (
+            statement.join(Compatibilidad, Compatibilidad.id_producto == Producto.id)
+            .where(Compatibilidad.id_vehiculo == id_vehiculo)
+        )
+
+    # 3. Búsqueda Multicampo (Nombre, SKU, Código Fabricante, Marca)
+    if q:
+        search_filter = or_(
+            Producto.nombre.ilike(f"%{q}%"),
+            Producto.sku.ilike(f"%{q}%"),
+            Producto.codigo_fabricante.ilike(f"%{q}%")
+        )
+        
+        # También buscamos por nombre de marca si es necesario
+        statement = statement.join(Marca, Marca.id == Producto.id_marca)
+        search_filter = or_(search_filter, Marca.nombre.ilike(f"%{q}%"))
+        
+        statement = statement.where(search_filter)
+
+    # 4. Ordenamiento
+    # Manejamos ordenamiento por Stock (requiere join con Inventario)
+    if ordenar_por == "stock":
+        statement = statement.join(Inventario, Inventario.id_producto == Producto.id, isouter=True)
+        order_col = Inventario.cantidad_actual
+    elif ordenar_por == "precio":
+        order_col = Producto.precio_venta
+    else:
+        order_col = Producto.nombre
+
+    if sentido == "desc":
+        statement = statement.order_by(desc(order_col))
+    else:
+        statement = statement.order_by(asc(order_col))
+
+    # 5. Paginación y Ejecución
+    # Obtenemos total antes de paginar
+    total = session.exec(select(func.count()).select_from(statement.subquery())).one()
+    
+    statement = statement.offset(offset).limit(limit)
+    results = session.exec(statement).all()
+
+    return {
+        "items": results,
+        "total": total,
+        "offset": offset,
+        "limit": limit
+    }
+
+
+def get_marcas(session: Session):
+    return session.exec(select(Marca)).all()
+
+
+def get_categorias(session: Session):
+    return session.exec(select(Categoria)).all()

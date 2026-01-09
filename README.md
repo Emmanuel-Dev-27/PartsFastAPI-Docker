@@ -75,35 +75,35 @@ Sistema backend completo para la gestión de inventario, ventas y proveedores de
 ```
 Backend/
 ├── app/
-│   ├── api/
-│   │   └── v1/
-│   │       ├── api.py                 # Router principal
-│   │       └── endpoints/
-│   │           ├── auth.py            # Autenticación
-│   │           ├── productos.py       # Gestión de productos
-│   │           ├── ventas.py          # Gestión de ventas
-│   │           ├── inventario.py      # Gestión de inventario
-│   │           ├── proveedores.py     # Gestión de proveedores
-│   │           └── ordenes_compra.py  # Órdenes de compra
-│   ├── auth/
-│   │   └── security.py                # Funciones de seguridad y JWT
-│   ├── core/
-│   │   └── config.py                  # Configuración de la aplicación
-│   ├── crud/
-│   │   ├── crud_producto.py           # Operaciones CRUD de productos
-│   │   ├── crud_venta.py              # Operaciones CRUD de ventas
-│   │   ├── crud_inventario.py         # Operaciones CRUD de inventario
-│   │   ├── crud_proveedor.py          # Operaciones CRUD de proveedores
-│   │   └── crud_orden_compra.py       # Operaciones CRUD de órdenes
-│   ├── db/
-│   │   ├── models/
-│   │   │   ├── __init__.py            # Importaciones de modelos
-│   │   │   ├── auth.py                # Modelos de usuarios
-│   │   │   ├── catalogo.py            # Modelos de catálogo
-│   │   │   ├── inventario.py          # Modelos de inventario
-│   │   │   └── proveedor.py           # Modelos de proveedores
-│   │   └── session.py                 # Configuración de base de datos
-│   └── main.py                        # Aplicación principal
+│ ├── api/
+│ │ └── v1/
+│ │   ├── api.py                 # Router principal
+│ │   └── endpoints/
+│ │       ├── auth.py            # Autenticación
+│ │       ├── productos.py       # Gestión de productos
+│ │       ├── ventas.py          # Gestión de ventas
+│ │       ├── inventario.py      # Gestión de inventario
+│ │       ├── proveedores.py     # Gestión de proveedores
+│ │       └── ordenes_compra.py  # Órdenes de compra
+│ ├── auth/
+│ │ └── security.py                # Funciones de seguridad y JWT
+│ ├── core/
+│ │ └── config.py                  # Configuración de la aplicación
+│ ├── crud/
+│ │ ├── crud_producto.py           # Operaciones CRUD de productos
+│ │ ├── crud_venta.py              # Operaciones CRUD de ventas
+│ │ ├── crud_inventario.py         # Operaciones CRUD de inventario
+│ │ ├── crud_proveedor.py          # Operaciones CRUD de proveedores
+│ │ └── crud_orden_compra.py       # Operaciones CRUD de órdenes
+│ ├── db/
+│ │ ├── models/
+│ │ │ ├── __init__.py            # Importaciones de modelos
+│ │ │ ├── auth.py                # Modelos de usuarios
+│ │ │ ├── catalogo.py            # Modelos de catálogo
+│ │ │ ├── inventario.py          # Modelos de inventario
+│ │ │ └── proveedor.py           # Modelos de proveedores
+│ │ └── session.py                 # Configuración de base de datos
+│ └── main.py                        # Aplicación principal
 ├── tests/                             # Tests
 ├── .env.example                       # Ejemplo de variables de entorno
 ├── main.py                            # Punto de entrada
@@ -222,10 +222,20 @@ curl -X POST "http://localhost:8000/api/v1/auth/login" \
 
 | Método | Endpoint | Descripción | Auth | Rol |
 |--------|----------|-------------|------|-----|
-| GET | `/` | Listar productos | No | - |
+| GET | `/` | Listar productos (con filtros) | No | - |
+| GET | `/marcas` | Listar todas las marcas | No | - |
+| GET | `/categorias`| Listar todas las categorías | No | - |
 | POST | `/` | Crear producto | Sí | Adm, Ger |
 | GET | `/{id}` | Obtener producto | No | - |
 | PUT | `/{id}` | Actualizar producto | Sí | Adm, Ger |
+
+**Parámetros de búsqueda (`GET /`):**
+- `q`: Búsqueda por texto (nombre, SKU, código, marca).
+- `id_vehiculo`: Filtrar por compatibilidad con vehículo.
+- `id_marca` / `id_categoria`: Filtros por taxonomía.
+- `ordenar_por`: `nombre`, `precio`, `stock`.
+- `sentido`: `asc`, `desc`.
+- `limit` / `offset`: Paginación.
 
 ### Inventario (`/api/v1/inventario`)
 
