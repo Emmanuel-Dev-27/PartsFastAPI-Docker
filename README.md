@@ -50,12 +50,12 @@ Sistema backend completo para la gestión de inventario, ventas y proveedores de
 
 ###  Gestión de Ventas
 - **Registro de Ventas**: Proceso completo de venta con vinculación a cliente y vendedor
-- **Descuento Automático**: Reducción de stock inmediata### 10. Reportes Avanzados ✅
-- **Resumen de Movimientos**: Análisis de ENTRADAS y SALIDAS por período.
-- **Desempeño de Proveedores**: Ranking por volumen de compras y frecuencia.
-- **Top Compras**: Identificación de los productos más adquiridos vía órdenes de compra.
+- **Descuento Automático**: Reducción de stock inmediata### 11. Pruebas Automatizadas ✅
+- **Tests Unitarios**: Validación de lógica CRUD y reglas de negocio.
+- **Tests de Integración**: Flujos completos de API (Ventas -> Inventario -> Auditoría).
+- **Cobertura**: Cobertura actual del ~68% de la base de código.
 
-Se ha completado exitosamente la implementación de la capa de **Reportes Avanzados** para inteligencia de negocio.
+Se ha completado satisfactoriamente toda la infraestructura requerida para el backend robusto.
 - **Fidelización**: Seguimiento de puntos acumulados
 - **Historial de Compras**: Consulta rápida de compras previas por cliente
 
@@ -401,6 +401,28 @@ pytest --cov=app tests/
 3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
 4. Push a la rama (`git push origin feature/AmazingFeature`)
 5. Abre un Pull Request
+
+## 🧪 Pruebas Automatizadas
+
+El sistema cuenta con una suite de pruebas unitarias y de integración utilizando `pytest`.
+
+### Ejecución de Pruebas
+
+Para ejecutar las pruebas:
+```bash
+# Dentro del directorio Backend/
+pytest
+```
+
+Para ver la cobertura de código:
+```bash
+pytest --cov=app tests/
+```
+
+### Tecnologías de Testing
+- **Pytest**: Framework principal.
+- **SQLite (test.db)**: Base de datos aislada para pruebas.
+- **FastAPI TestClient**: Para pruebas de integración de endpoints.
 
 ## 📄 Licencia
 

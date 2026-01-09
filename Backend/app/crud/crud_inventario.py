@@ -22,7 +22,7 @@ from app.db.models.inventario import (
 def get_or_create_inventario(session: Session, id_producto: int) -> Inventario:
     """Obtiene o crea el registro de inventario para un producto"""
     # Verificar que el producto existe
-    produto = session.get(Producto, id_producto)
+    producto = session.get(Producto, id_producto)
     if not producto:
         raise EntidadNoEncontradaError("Producto", id_producto)
     
