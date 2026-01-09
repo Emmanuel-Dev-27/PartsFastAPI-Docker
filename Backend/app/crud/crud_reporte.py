@@ -1,0 +1,126 @@
+from datetime import datetime, timedelta
+from typing import List, Dict, Any
+from sqlmodel import Session, select, func, desc
+from app.db.models.venta import Venta, DetalleVenta
+from app.db.models.catalogo import Producto
+from app.db.models.inventario import MovimientoInventario, TipoMovimiento
+from app.db.models.proveedor import ProductoProveedor
+
+
+def get_ventas_por_periodo(session: Session, periodo: str = "diario") -> List[Dict[str, Any]]:
+    """
+    Obtiene el resumen de ventas agrupado por el período especificado.
+    periodo: 'diario', 'semanal', 'mensual'
+    """
+    if periodo == "diario":
+        # Ventas de los últimos 30 días agrupadas por día
+        dias_atras = 30
+        grouper = func.date(Venta.fecha)
+    elif periodo == "semanal":
+        # Ventas de las últimas 12 semanas
+        dias_atras = 7 * 12
+        grouper = func.strftime('%Y-W%W', Venta.fecha)  # ISO week
+    else:  # mensual
+        # Ventas de los últimos 12 meses
+        dias_atras = 365
+        grouper = func.strftime('%Y-%m', Venta.fecha)
+    
+    fecha_inicio = datetime.now() - timedelta(days=dias_atras)
+    
+    statement = (
+        select(grouper.label("fecha"), func.sum(Venta.total).label("total"), func.count(Venta.id).label("cantidad"))
+        .where(Venta.fecha >= fecha_inicio)
+        .group_by("fecha")
+        .order_by("fecha")
+    )
+    
+    results = session.exec(statement).all()
+    return [{"periodo": r.fecha, "total": r.total, "ventas_count": r.cantidad} for r in results]
+
+
+def get_top_productos_vendidos(session: Session, limit: int = 10) -> List[Dict[str, Any]]:
+    """
+    Obtiene el top N de productos más vendidos por cantidad.
+    """
+    statement = (
+        select(
+            Producto.id,
+            Producto.nombre,
+            Producto.sku,
+            func.sum(DetalleVenta.cantidad).label("total_vendido"),
+            func.sum(DetalleVenta.subtotal).label("total_ingresos")
+        )
+        .join(DetalleVenta, DetalleVenta.id_producto == Producto.id)
+        .group_by(Producto.id)
+        .order_by(desc("total_vendido"))
+        .limit(limit)
+    )
+    
+    results = session.exec(statement).all()
+    return [
+        {
+            "id": r.id,
+            "nombre": r.nombre,
+            "sku": r.sku,
+            "cantidad": r.total_vendido,
+            "ingresos": r.total_ingresos
+        } for r in results
+    ]
+
+
+def get_analisis_rotacion_inventario(session: Session) -> List[Dict[str, Any]]:
+    """
+    Analiza la rotación de inventario: salidas vs stock actual.
+    """
+    # Obtenemos salidas de los últimos 30 días
+    fecha_inicio = datetime.now() - timedelta(days=30)
+    
+    statement = (
+        select(
+            Producto.id,
+            Producto.nombre,
+            func.sum(MovimientoInventario.cantidad).label("total_salidas")
+        )
+        .join(MovimientoInventario, MovimientoInventario.id_producto == Producto.id)
+        .where(MovimientoInventario.tipo_movimiento == TipoMovimiento.SALIDA)
+        .where(MovimientoInventario.fecha_movimiento >= fecha_inicio)
+        .group_by(Producto.id)
+        .order_by(desc("total_salidas"))
+    )
+    
+    results = session.exec(statement).all()
+    return [
+        {
+            "id": r.id, 
+            "nombre": r.nombre, 
+            "salidas_30d": r.total_salidas
+        } for r in results
+    ]
+
+
+def get_reporte_financiero(session: Session) -> Dict[str, Any]:
+    """
+    Calcula ingresos, costos estimados y beneficios.
+    """
+    # 1. Ingresos totales (Ventas)
+    total_ingresos = session.exec(select(func.sum(Venta.total))).one() or 0.0
+    
+    # 2. Costos estimados (basados en ProductoProveedor.precio_compra)
+    # Nota: Usamos el precio del proveedor principal si existe, sino el primero encontrado
+    statement_costos = (
+        select(func.sum(DetalleVenta.cantidad * ProductoProveedor.precio_compra))
+        .join(ProductoProveedor, ProductoProveedor.id_producto == DetalleVenta.id_producto)
+        .where(ProductoProveedor.es_proveedor_principal == True)
+    )
+    total_costos = session.exec(statement_costos).one() or 0.0
+    
+    # 3. Ganancia
+    ganancia = total_ingresos - total_costos
+    margen = (ganancia / total_ingresos * 100) if total_ingresos > 0 else 0.0
+    
+    return {
+        "total_ingresos": total_ingresos,
+        "total_costos_estimados": total_costos,
+        "ganancia_bruta": ganancia,
+        "margen_porcentaje": round(margen, 2)
+    }

@@ -253,6 +253,15 @@ curl -X POST "http://localhost:8000/api/v1/auth/login" \
 | GET | `/` | Listar órdenes | Sí | Adm, Ger, Alm |
 | POST | `/{id}/recepcion` | Registrar recepción | Sí | Adm, Ger, Alm |
 
+### Reportes (`/api/v1/reportes`)
+
+| Método | Endpoint | Descripción | Auth | Rol |
+|--------|----------|-------------|------|-----|
+| GET | `/ventas` | Ventas diarias/sem/men | Sí | Adm, Ger |
+| GET | `/productos-top` | Top 10 más vendidos | Sí | Adm, Ger |
+| GET | `/inventario-analisis`| Análisis de rotación | Sí | Adm, Ger |
+| GET | `/financiero` | Resumen financiero | Sí | Adm, Ger |
+
 ### Roles y Permisos
 
 | Rol | Descripción | Permisos Clave |
