@@ -46,3 +46,32 @@ async def reporte_financiero(
 ):
     """Obtiene resumen financiero: ingresos, costos y ganancias (requiere permisos de gerencia)"""
     return crud_reporte.get_reporte_financiero(session)
+
+
+@router.get("/inventario-resumen", response_model=List[Dict[str, Any]])
+async def reporte_inventario_resumen(
+    dias: int = Query(30, ge=1, le=365),
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
+    """Resumen de movimientos de inventario por tipo (requiere permisos de gerencia)"""
+    return crud_reporte.get_movimientos_inventario_resumen(session, dias)
+
+
+@router.get("/proveedores-desempeño", response_model=List[Dict[str, Any]])
+async def reporte_proveedores_desempeño(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
+    """Análisis de desempeño de proveedores (requiere permisos de gerencia)"""
+    return crud_reporte.get_analisis_desempeño_proveedores(session)
+
+
+@router.get("/productos-compras-top", response_model=List[Dict[str, Any]])
+async def reporte_productos_compras_top(
+    limit: int = 10,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
+    """Top productos más comprados vía Órdenes de Compra (requiere permisos de gerencia)"""
+    return crud_reporte.get_top_productos_comprados(session, limit)

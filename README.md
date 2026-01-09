@@ -50,12 +50,12 @@ Sistema backend completo para la gestión de inventario, ventas y proveedores de
 
 ###  Gestión de Ventas
 - **Registro de Ventas**: Proceso completo de venta con vinculación a cliente y vendedor
-- **Descuento Automático**: Reducción de stock inmediata### 9. Validaciones y Manejo de Errores ✅
-- **Excepciones de Negocio**: Clases personalizadas (`StockInsuficienteError`, etc.) para errores de dominio.
-- **Manejo Global**: Middleware que intercepta errores y devuelve JSON estandarizado.
-- **Logging Estructurado**: Registro detallado de peticiones y errores en consola/logs para debugging.
+- **Descuento Automático**: Reducción de stock inmediata### 10. Reportes Avanzados ✅
+- **Resumen de Movimientos**: Análisis de ENTRADAS y SALIDAS por período.
+- **Desempeño de Proveedores**: Ranking por volumen de compras y frecuencia.
+- **Top Compras**: Identificación de los productos más adquiridos vía órdenes de compra.
 
-Se ha completado exitosamente la implementación de la infraestructura de **Validaciones, Manejo de Errores y Logging Estructurado**.
+Se ha completado exitosamente la implementación de la capa de **Reportes Avanzados** para inteligencia de negocio.
 - **Fidelización**: Seguimiento de puntos acumulados
 - **Historial de Compras**: Consulta rápida de compras previas por cliente
 
@@ -270,6 +270,9 @@ curl -X POST "http://localhost:8000/api/v1/auth/login" \
 | GET | `/productos-top` | Top 10 más vendidos | Sí | Adm, Ger |
 | GET | `/inventario-analisis`| Análisis de rotación | Sí | Adm, Ger |
 | GET | `/financiero` | Resumen financiero | Sí | Adm, Ger |
+| GET | `/inventario-resumen`| Movimientos por tipo | Sí | Adm, Ger |
+| GET | `/proveedores-desempeño`| Desempeño proveedores| Sí | Adm, Ger |
+| GET | `/productos-compras-top`| Top productos OC | Sí | Adm, Ger |
 
 ### Auditoría (`/api/v1/logs`)
 

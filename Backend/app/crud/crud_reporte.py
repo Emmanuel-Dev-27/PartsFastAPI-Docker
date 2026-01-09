@@ -4,7 +4,7 @@ from sqlmodel import Session, select, func, desc
 from app.db.models.venta import Venta, DetalleVenta
 from app.db.models.catalogo import Producto
 from app.db.models.inventario import MovimientoInventario, TipoMovimiento
-from app.db.models.proveedor import ProductoProveedor
+from app.db.models.proveedor import ProductoProveedor, Proveedor, OrdenCompra, DetalleOrdenCompra
 
 
 def get_ventas_por_periodo(session: Session, periodo: str = "diario") -> List[Dict[str, Any]]:
@@ -124,3 +124,84 @@ def get_reporte_financiero(session: Session) -> Dict[str, Any]:
         "ganancia_bruta": ganancia,
         "margen_porcentaje": round(margen, 2)
     }
+
+
+def get_movimientos_inventario_resumen(session: Session, dias: int = 30) -> List[Dict[str, Any]]:
+    """
+    Resumen de movimientos de inventario agrupados por tipo en un periodo.
+    """
+    fecha_inicio = datetime.now() - timedelta(days=dias)
+    
+    statement = (
+        select(
+            MovimientoInventario.tipo_movimiento,
+            func.count(MovimientoInventario.id).label("total_movimientos"),
+            func.sum(func.abs(MovimientoInventario.cantidad)).label("total_unidades")
+        )
+        .where(MovimientoInventario.fecha_movimiento >= fecha_inicio)
+        .group_by(MovimientoInventario.tipo_movimiento)
+    )
+    
+    results = session.exec(statement).all()
+    return [
+        {
+            "tipo": r.tipo_movimiento,
+            "movimientos": r.total_movimientos,
+            "unidades": r.total_unidades
+        } for r in results
+    ]
+
+
+def get_analisis_desempeño_proveedores(session: Session) -> List[Dict[str, Any]]:
+    """
+    Analiza el desempeño de los proveedores basado en órdenes de compra.
+    """
+    statement = (
+        select(
+            Proveedor.id,
+            Proveedor.nombre,
+            func.count(OrdenCompra.id).label("total_ordenes"),
+            func.sum(OrdenCompra.total).label("monto_total")
+        )
+        .join(OrdenCompra, OrdenCompra.id_proveedor == Proveedor.id)
+        .group_by(Proveedor.id)
+        .order_by(desc("total_ordenes"))
+    )
+    
+    results = session.exec(statement).all()
+    return [
+        {
+            "id": r.id,
+            "nombre": r.nombre,
+            "ordenes": r.total_ordenes,
+            "monto": r.monto_total
+        } for r in results
+    ]
+
+
+def get_top_productos_comprados(session: Session, limit: int = 10) -> List[Dict[str, Any]]:
+    """
+    Obtiene los productos que más se han abastecido vía Órdenes de Compra.
+    """
+    statement = (
+        select(
+            Producto.id,
+            Producto.nombre,
+            func.sum(DetalleOrdenCompra.cantidad_pedida).label("total_pedida"),
+            func.sum(DetalleOrdenCompra.subtotal).label("total_invertido")
+        )
+        .join(DetalleOrdenCompra, DetalleOrdenCompra.id_producto == Producto.id)
+        .group_by(Producto.id)
+        .order_by(desc("total_pedida"))
+        .limit(limit)
+    )
+    
+    results = session.exec(statement).all()
+    return [
+        {
+            "id": r.id,
+            "nombre": r.nombre,
+            "cantidad_abastecida": r.total_pedida,
+            "total_invertido": r.total_invertido
+        } for r in results
+    ]
