@@ -1,9 +1,10 @@
 from typing import Optional, List, Dict, Any
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlmodel import Session
 
 from app.db.session import get_session
 from app.crud import crud_producto
+from app.db.models.catalogo import Producto, ProductoUpdate
 
 router = APIRouter(prefix="/productos", tags=["productos"])
 
@@ -38,3 +39,21 @@ async def obtener_marcas(session: Session = Depends(get_session)):
 async def obtener_categorias(session: Session = Depends(get_session)):
     """Lista todas las categorías disponibles"""
     return crud_producto.get_categorias(session)
+
+
+@router.put("/{id}", response_model=Producto)
+async def actualizar_producto(
+    id: int,
+    producto_in: ProductoUpdate,
+    session: Session = Depends(get_session)
+):
+    """Actualiza un producto existente"""
+    producto = crud_producto.get_producto(session=session, producto_id=id)
+    if not producto:
+        raise HTTPException(status_code=404, detail="Producto no encontrado")
+    
+    producto_actualizado = crud_producto.update_producto(
+        session=session, db_producto=producto, producto_in=producto_in
+    )
+    return producto_actualizado
+

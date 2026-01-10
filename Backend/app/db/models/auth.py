@@ -34,3 +34,10 @@ class UserRead(SQLModel):
     email: str
     full_name: Optional[str] = None
     role: UserRole
+
+
+class UserUpdate(SQLModel):
+    email: Optional[str] = None
+    password: Optional[str] = None
+    full_name: Optional[str] = None
+    role: Optional[UserRole] = None

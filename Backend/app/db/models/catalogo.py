@@ -57,3 +57,14 @@ class Producto(SQLModel, table=True):
     
     # Relación con inventario
     inventario: Optional["Inventario"] = Relationship(back_populates="producto")
+
+
+class ProductoUpdate(SQLModel):
+    sku: Optional[str] = None
+    codigo_fabricante: Optional[str] = None
+    nombre: Optional[str] = None
+    es_universal: Optional[bool] = None
+    precio_venta: Optional[float] = None
+    stock_minimo: Optional[int] = None
+    id_marca: Optional[int] = None
+    id_categoria: Optional[int] = None

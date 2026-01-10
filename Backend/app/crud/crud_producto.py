@@ -1,6 +1,6 @@
 from typing import Optional, List
 from sqlmodel import Session, select, or_, func, desc, asc
-from app.db.models.catalogo import Producto, Marca, Categoria, Vehiculo, Compatibilidad
+from app.db.models.catalogo import Producto, Marca, Categoria, Vehiculo, Compatibilidad, ProductoUpdate
 from app.db.models.inventario import Inventario
 
 
@@ -83,3 +83,17 @@ def get_marcas(session: Session):
 
 def get_categorias(session: Session):
     return session.exec(select(Categoria)).all()
+
+
+def get_producto(session: Session, producto_id: int) -> Optional[Producto]:
+    return session.get(Producto, producto_id)
+
+
+def update_producto(session: Session, db_producto: Producto, producto_in: ProductoUpdate) -> Producto:
+    producto_data = producto_in.dict(exclude_unset=True)
+    for key, value in producto_data.items():
+        setattr(db_producto, key, value)
+    session.add(db_producto)
+    session.commit()
+    session.refresh(db_producto)
+    return db_producto

@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import client from '../api/client';
 
 
 interface User {
@@ -20,19 +21,28 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
   const [user, setUser] = useState<User | null>(null);
 
+  const fetchUserProfile = useCallback(async () => {
+    try {
+      const response = await client.get('/auth/me');
+      setUser(response.data);
+    } catch (error) {
+      console.error('Failed to fetch user profile:', error);
+      logout();
+    }
+  }, []);
+
   useEffect(() => {
     if (token) {
-      // Decode token or fetch user profile could go here
-      // For now we just set the token
       localStorage.setItem('token', token);
+      fetchUserProfile();
     } else {
       localStorage.removeItem('token');
+      setUser(null);
     }
-  }, [token]);
+  }, [token, fetchUserProfile]);
 
   const login = (newToken: string, username: string) => {
     setToken(newToken);
-    setUser({ username });
     localStorage.setItem('user_name', username);
   };
 

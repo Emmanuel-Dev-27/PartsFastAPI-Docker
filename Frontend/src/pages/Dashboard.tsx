@@ -5,28 +5,54 @@ import {
   ShoppingCart,
   Users,
   LogOut,
-  Bell
+  Bell,
+  UserCog
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import Inventory from './Inventory';
+import UserManagement from '../components/UserManagement';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('Overview');
 
-  const navItems = [
-    { name: 'Overview', icon: LayoutDashboard },
-    { name: 'Inventory', icon: Package },
-    { name: 'Sales', icon: ShoppingCart },
-    { name: 'Customers', icon: Users },
-  ];
+  const navItems = useMemo(() => {
+    const items = [
+      { name: 'Overview', icon: LayoutDashboard },
+      { name: 'Inventory', icon: Package },
+      { name: 'Sales', icon: ShoppingCart },
+      { name: 'Customers', icon: Users },
+    ];
+
+    if (user?.role === 'ADMIN' || user?.role === 'GERENTE') {
+      items.push({ name: 'Users', icon: UserCog });
+    }
+
+    return items;
+  }, [user?.role]);
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'Inventory':
+        return <Inventory />;
+      case 'Users':
+        return <UserManagement />;
+      default:
+        return (
+          <article style={{ minHeight: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <p>Content for {activeTab} will appear here.</p>
+          </article>
+        );
+    }
+  };
 
   return (
     <div className="container-fluid" style={{ display: 'flex', minHeight: '100vh' }}>
       {/* Sidebar - using a custom aside style since Pico doesn't enforce a sidebar layout */}
-      <aside style={{ width: '250px', padding: '20px', borderRight: '1px solid var(--pico-muted-border-color)' }}>
+      <aside style={{ width: '250px', padding: '20px', borderRight: '1px solid var(--pico-muted-border-color)', display: 'flex', flexDirection: 'column' }}>
         <hgroup>
           <h3>PartsFast</h3>
-          <p>Admin System</p>
+          <p>Admin System ({user?.role})</p>
         </hgroup>
 
         <nav>
@@ -98,9 +124,9 @@ export default function Dashboard() {
           </article>
         </div>
 
-        <article style={{ marginTop: '20px', minHeight: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <p>Content for {activeTab} will appear here.</p>
-        </article>
+        <div style={{ marginTop: '20px' }}>
+          {renderContent()}
+        </div>
       </main>
     </div>
   );
