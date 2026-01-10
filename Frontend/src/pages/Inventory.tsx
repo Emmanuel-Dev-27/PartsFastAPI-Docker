@@ -21,19 +21,37 @@ export default function Inventory() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
-  useEffect(() => {
-    loadProducts();
-  }, []);
 
-  const loadProducts = async () => {
+  // Estados de paginación
+  const [offset, setOffset] = useState(0);
+  const [total, setTotal] = useState(0);
+  const limit = 20;
+
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      loadProducts(0, searchTerm);
+      setOffset(0);
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchTerm]);
+
+  const loadProducts = async (currentOffset: number = offset, query: string = searchTerm) => {
+    setLoading(true);
     try {
-      const response = await client.get('/productos/');
+      const response = await client.get('/productos/', {
+        params: {
+          q: query,
+          offset: currentOffset,
+          limit: limit
+        }
+      });
       if (response.data.items) {
         setProducts(response.data.items);
+        setTotal(response.data.total);
       } else if (Array.isArray(response.data)) {
         setProducts(response.data);
-      } else {
-        setProducts([]);
+        setTotal(response.data.length);
       }
     } catch (error) {
       console.error('Error fetching products:', error);
@@ -42,21 +60,21 @@ export default function Inventory() {
     }
   };
 
+  const handlePageChange = (newOffset: number) => {
+    setOffset(newOffset);
+    loadProducts(newOffset, searchTerm);
+  };
+
   const handleSave = async (updatedProduct: any) => {
     try {
       await client.put(`/productos/${updatedProduct.id}`, updatedProduct);
       setEditingProduct(null);
-      await loadProducts();
+      await loadProducts(offset); // Cargar la página actual
     } catch (error) {
       console.error('Error updating product:', error);
       alert('Failed to update product');
     }
   };
-
-  const filteredProducts = products.filter(p =>
-    p.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.sku.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
   return (
     <article>
@@ -76,50 +94,78 @@ export default function Inventory() {
       {loading ? (
         <div aria-busy="true">Cargando inventario...</div>
       ) : (
-        <div style={{ overflowX: 'auto' }}>
-          <table className="striped">
-            <thead>
-              <tr>
-                <th scope="col">SKU</th>
-                <th scope="col">Producto</th>
-                <th scope="col">Categoría</th>
-                <th scope="col">Stock</th>
-                <th scope="col">Precio</th>
-                <th scope="col">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredProducts.map(product => (
-                <tr key={product.id}>
-                  <td><strong>{product.sku}</strong></td>
-                  <td>{product.nombre}</td>
-                  <td>{product.categoria?.nombre || 'General'}</td>
-                  <td>
-                    <span style={{
-                      color: (product.stock_actual <= product.stock_minimo) ? 'var(--pico-del-color)' : 'inherit',
-                      fontWeight: (product.stock_actual <= product.stock_minimo) ? 'bold' : 'normal'
-                    }}>
-                      {product.stock_actual}
-                    </span>
-                  </td>
-                  <td>${product.precio_venta.toFixed(2)}</td>
-                  <td>
-                    <button
-                      className="outline contrast"
-                      style={{ padding: '0.2rem 0.5rem', fontSize: '0.8rem' }}
-                      onClick={() => setEditingProduct(product)}
-                    >
-                      Editar
-                    </button>
-                  </td>
+        <>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="striped">
+              <thead>
+                <tr>
+                  <th scope="col">SKU</th>
+                  <th scope="col">Producto</th>
+                  <th scope="col">Categoría</th>
+                  <th scope="col">Stock</th>
+                  <th scope="col">Precio</th>
+                  <th scope="col">Acciones</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {products.map(product => (
+                  <tr key={product.id}>
+                    <td><strong>{product.sku}</strong></td>
+                    <td>{product.nombre}</td>
+                    <td>{product.categoria?.nombre || 'General'}</td>
+                    <td>
+                      <span style={{
+                        color: (product.stock_actual <= product.stock_minimo) ? 'var(--pico-del-color)' : 'inherit',
+                        fontWeight: (product.stock_actual <= product.stock_minimo) ? 'bold' : 'normal'
+                      }}>
+                        {product.stock_actual}
+                      </span>
+                    </td>
+                    <td>${product.precio_venta.toFixed(2)}</td>
+                    <td>
+                      <button
+                        className="outline contrast"
+                        style={{ padding: '0.2rem 0.5rem', fontSize: '0.8rem' }}
+                        onClick={() => setEditingProduct(product)}
+                      >
+                        Editar
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Paginación */}
+          <footer style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px' }}>
+            <small>
+              Mostrando {total === 0 ? 0 : offset + 1} - {Math.min(offset + limit, total)} de {total} productos
+            </small>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button
+                className="outline"
+                style={{ padding: '5px 15px', marginBottom: 0 }}
+                disabled={offset === 0}
+                onClick={() => handlePageChange(Math.max(0, offset - limit))}
+              >
+                Anterior
+              </button>
+              <button
+                className="outline"
+                style={{ padding: '5px 15px', marginBottom: 0 }}
+                disabled={offset + limit >= total}
+                onClick={() => handlePageChange(offset + limit)}
+              >
+                Siguiente
+              </button>
+            </div>
+          </footer>
+        </>
       )}
-      {filteredProducts.length === 0 && !loading && (
-        <p style={{ textAlign: 'center', padding: '2rem' }}>No products found matching your search.</p>
+
+      {products.length === 0 && !loading && (
+        <p style={{ textAlign: 'center', padding: '2rem' }}>No se encontraron productos coincidentes.</p>
       )}
       <EditProductModal
         isOpen={!!editingProduct}

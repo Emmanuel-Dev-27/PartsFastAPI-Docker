@@ -17,14 +17,22 @@ export default function Customers() {
   const [loading, setLoading] = useState(true);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    fetchCustomers();
-  }, []);
+    const delayDebounceFn = setTimeout(() => {
+      fetchCustomers(searchTerm);
+    }, 500);
 
-  const fetchCustomers = async () => {
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchTerm]);
+
+  const fetchCustomers = async (query: string = '') => {
+    setLoading(true);
     try {
-      const response = await client.get('/clientes');
+      const response = await client.get('/clientes', {
+        params: { q: query }
+      });
       setCustomers(response.data);
     } catch (error) {
       console.error('Error fetching customers:', error);
@@ -47,10 +55,19 @@ export default function Customers() {
             <p>Gestiona la información y fidelidad de tus clientes</p>
           </hgroup>
         </div>
-        <button style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <Users size={18} />
-          Nuevo Cliente
-        </button>
+        <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+          <input
+            type="search"
+            placeholder="Buscar por nombre, email o ID..."
+            style={{ marginBottom: 0, width: '300px' }}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <button style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: 0 }}>
+            <Users size={18} />
+            Nuevo Cliente
+          </button>
+        </div>
       </div>
 
       {loading ? (

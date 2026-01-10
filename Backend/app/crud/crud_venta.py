@@ -63,7 +63,7 @@ def create_venta(session: Session, venta_in: VentaCreate, id_usuario: int) -> Ve
             motivo=f"Venta #{venta.id}",
             referencia=f"VENTA-{venta.id}"
         )
-        registrar_movimiento(session, movimiento, id_usuario=id_usuario)
+        registrar_movimiento(session, movimiento, id_usuario=id_usuario, commit=False)
         
         total_venta += subtotal
         

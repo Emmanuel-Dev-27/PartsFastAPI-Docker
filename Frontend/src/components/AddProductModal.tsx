@@ -21,8 +21,6 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: AddProdu
 
   const [marcas, setMarcas] = useState<any[]>([]);
   const [categorias, setCategorias] = useState<any[]>([]);
-  const [newMarca, setNewMarca] = useState('');
-  const [newCategoria, setNewCategoria] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -40,26 +38,6 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: AddProdu
       setMarcas(m.data);
       setCategorias(c.data);
     } catch (e) { console.error(e); }
-  };
-
-  const handleAddMarca = async () => {
-    if (!newMarca) return;
-    try {
-      const resp = await client.post('/productos/marcas', { nombre: newMarca });
-      setMarcas([...marcas, resp.data]);
-      setFormData({ ...formData, id_marca: resp.data.id });
-      setNewMarca('');
-    } catch (e) { alert('Error al crear marca'); }
-  };
-
-  const handleAddCategoria = async () => {
-    if (!newCategoria) return;
-    try {
-      const resp = await client.post('/productos/categorias', { nombre: newCategoria });
-      setCategorias([...categorias, resp.data]);
-      setFormData({ ...formData, id_categoria: resp.data.id });
-      setNewCategoria('');
-    } catch (e) { alert('Error al crear categoría'); }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -121,8 +99,23 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: AddProdu
                   <option value="">Seleccione...</option>
                   {marcas.map(m => <option key={m.id} value={m.id}>{m.nombre}</option>)}
                 </select>
-                <input type="text" placeholder="Nueva..." value={newMarca} onChange={e => setNewMarca(e.target.value)} style={{ marginBottom: 0, width: '120px' }} />
-                <button type="button" className="outline" onClick={handleAddMarca} style={{ marginBottom: 0, padding: '5px 10px' }}>+</button>
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={async () => {
+                    const name = prompt("Nombre de la nueva marca:");
+                    if (name) {
+                      try {
+                        const resp = await client.post('/productos/marcas', { nombre: name });
+                        setMarcas([...marcas, resp.data]);
+                        setFormData({ ...formData, id_marca: String(resp.data.id) });
+                      } catch (e) { alert('Error al crear marca'); }
+                    }
+                  }}
+                  style={{ marginBottom: 0, padding: '5px 15px' }}
+                >
+                  +
+                </button>
               </div>
             </div>
             <div>
@@ -132,8 +125,23 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: AddProdu
                   <option value="">Seleccione...</option>
                   {categorias.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
                 </select>
-                <input type="text" placeholder="Nueva..." value={newCategoria} onChange={e => setNewCategoria(e.target.value)} style={{ marginBottom: 0, width: '120px' }} />
-                <button type="button" className="outline" onClick={handleAddCategoria} style={{ marginBottom: 0, padding: '5px 10px' }}>+</button>
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={async () => {
+                    const name = prompt("Nombre de la nueva categoría:");
+                    if (name) {
+                      try {
+                        const resp = await client.post('/productos/categorias', { nombre: name });
+                        setCategorias([...categorias, resp.data]);
+                        setFormData({ ...formData, id_categoria: String(resp.data.id) });
+                      } catch (e) { alert('Error al crear categoría'); }
+                    }
+                  }}
+                  style={{ marginBottom: 0, padding: '5px 15px' }}
+                >
+                  +
+                </button>
               </div>
             </div>
           </div>

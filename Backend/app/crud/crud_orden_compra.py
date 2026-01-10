@@ -219,19 +219,22 @@ def registrar_recepcion(
         
         # Registrar entrada en inventario
         if cantidad_recibida > 0:
-            movimiento = MovimientoCreate(
+            movimiento_crear = MovimientoCreate(
                 id_producto=detalle.id_producto,
                 tipo_movimiento=TipoMovimiento.ENTRADA,
                 cantidad=cantidad_recibida,
                 motivo=f"Recepción de orden de compra {orden.numero_orden}",
                 referencia=orden.numero_orden
             )
-            registrar_movimiento(session, movimiento, id_usuario)
+            # Registramos el movimiento sin hacer commit aún
+            registrar_movimiento(session, movimiento_crear, id_usuario, commit=False)
     
     # Actualizar estado de la orden
     orden.estado = EstadoOrdenCompra.RECIBIDA
     orden.fecha_recepcion = datetime.now()
     session.add(orden)
+    
+    # Commit final de TODO el proceso
     session.commit()
     session.refresh(orden)
     

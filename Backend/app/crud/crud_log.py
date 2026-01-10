@@ -10,7 +10,8 @@ def registrar_log(
     id_entidad: Optional[str] = None,
     id_usuario: Optional[int] = None,
     detalles: Optional[Dict[str, Any]] = None,
-    ip_address: Optional[str] = None
+    ip_address: Optional[str] = None,
+    commit: bool = True
 ):
     """Registra un evento en la tabla de auditoría"""
     log = LogActividad(
@@ -22,7 +23,10 @@ def registrar_log(
         ip_address=ip_address
     )
     session.add(log)
-    session.commit()
+    if commit:
+        session.commit()
+    else:
+        session.flush()
     return log
 
 

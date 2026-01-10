@@ -38,8 +38,7 @@ def get_or_create_inventario(session: Session, id_producto: int) -> Inventario:
             ultima_actualizacion=datetime.now()
         )
         session.add(inventario)
-        session.commit()
-        session.refresh(inventario)
+        session.flush()
     
     return inventario
 
@@ -53,7 +52,8 @@ def get_stock_producto(session: Session, id_producto: int) -> int:
 def registrar_movimiento(
     session: Session,
     movimiento_data: MovimientoCreate,
-    id_usuario: Optional[int] = None
+    id_usuario: Optional[int] = None,
+    commit: bool = True
 ) -> MovimientoInventario:
     """Registra un movimiento de inventario y actualiza el stock"""
     inventario = get_or_create_inventario(session, movimiento_data.id_producto)
@@ -94,13 +94,17 @@ def registrar_movimiento(
     
     session.add(movimiento)
     session.add(inventario)
-    session.commit()
-    session.refresh(movimiento)
     
-    # Verificar si se debe crear alerta de stock bajo
-    verificar_stock_bajo(session, movimiento_data.id_producto)
-    
-    # Registrar Actividad
+    if commit:
+        session.commit()
+        session.refresh(movimiento)
+        # Verificar si se debe crear alerta de stock bajo
+        verificar_stock_bajo(session, movimiento_data.id_producto)
+    else:
+        session.flush()
+
+    # Registrar Actividad (nota: registrar_log también hace commit, 
+    # por ahora lo dejamos así o lo hacemos opcional también)
     registrar_log(
         session,
         accion=f"STOCK_{movimiento_data.tipo_movimiento}",
@@ -112,7 +116,8 @@ def registrar_movimiento(
             "cantidad": movimiento_data.cantidad,
             "anterior": cantidad_anterior,
             "nueva": cantidad_nueva
-        }
+        },
+        commit=commit
     )
     
     return movimiento
@@ -211,7 +216,7 @@ def verificar_stock_bajo(session: Session, id_producto: int) -> None:
                 fecha_creacion=datetime.now()
             )
             session.add(alerta)
-            session.commit()
+            session.flush() # Guardamos pero no persistimos aún
             
             # Notificar Alerta de Stock Bajo
             asyncio.create_task(send_email_notification(
@@ -225,7 +230,7 @@ def verificar_stock_bajo(session: Session, id_producto: int) -> None:
             alerta_existente.estado = EstadoAlerta.RESUELTA
             alerta_existente.fecha_resolucion = datetime.now()
             session.add(alerta_existente)
-            session.commit()
+            session.flush()
 
 
 def get_alertas_activas(session: Session) -> list[AlertaStock]:
