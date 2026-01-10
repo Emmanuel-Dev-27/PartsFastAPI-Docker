@@ -2,6 +2,7 @@ import logging
 import time
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.db.session import init_db
@@ -17,7 +18,6 @@ logger = logging.getLogger("api")
 
 app = FastAPI(title="Sitema de Autopartes API")
 
-from fastapi.middleware.cors import CORSMiddleware
 
 app.add_middleware(
     CORSMiddleware,
