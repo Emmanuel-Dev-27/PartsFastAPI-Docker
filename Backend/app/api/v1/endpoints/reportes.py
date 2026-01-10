@@ -75,3 +75,21 @@ async def reporte_productos_compras_top(
 ):
     """Top productos más comprados vía Órdenes de Compra (requiere permisos de gerencia)"""
     return crud_reporte.get_top_productos_comprados(session, limit)
+
+
+@router.get("/resumen", response_model=Dict[str, Any])
+async def reporte_resumen_dashboard(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
+    """Resumen rápido para las tarjetas del dashboard"""
+    return crud_reporte.get_resumen_dashboard(session)
+
+
+@router.get("/destacados", response_model=Dict[str, Any])
+async def reporte_productos_destacados(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
+    """Productos estrella en cantidad e ingresos"""
+    return crud_reporte.get_productos_destacados(session)

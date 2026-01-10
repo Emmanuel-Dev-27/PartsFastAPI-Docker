@@ -235,16 +235,25 @@ export default function Sales() {
 
         {/* Product Search */}
         <div style={{ position: 'relative', marginBottom: '1rem' }}>
-          <label>
-            <Search size={18} style={{ position: 'absolute', top: '45px', left: '15px' }} />
-            <input
-              type="search"
-              placeholder="Buscar por nombre o SKU..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              style={{ paddingLeft: '45px' }}
-            />
-          </label>
+          <Search
+            size={18}
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '15px',
+              transform: 'translateY(-50%)',
+              pointerEvents: 'none',
+              color: 'var(--pico-muted-color)',
+              zIndex: 1
+            }}
+          />
+          <input
+            type="text"
+            placeholder="Buscar por nombre o SKU..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            style={{ paddingLeft: '45px', marginBottom: 0 }}
+          />
 
           {products.length > 0 && (
             <div style={{
@@ -339,6 +348,18 @@ export default function Sales() {
               </button>
             </div>
             <div style={{ position: 'relative' }}>
+              <Search
+                size={18}
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '15px',
+                  transform: 'translateY(-50%)',
+                  pointerEvents: 'none',
+                  color: 'var(--pico-muted-color)',
+                  zIndex: 1
+                }}
+              />
               <input
                 type="text"
                 placeholder="Nro Identificación o Nombre..."
@@ -347,6 +368,7 @@ export default function Sales() {
                   setCustomerSearch(e.target.value);
                   setSelectedCustomer(null);
                 }}
+                style={{ paddingLeft: '45px' }}
               />
               {customers.length > 0 && !selectedCustomer && (
                 <div style={{

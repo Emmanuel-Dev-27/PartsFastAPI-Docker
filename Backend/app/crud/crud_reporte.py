@@ -3,7 +3,8 @@ from typing import List, Dict, Any
 from sqlmodel import Session, select, func, desc
 from app.db.models.venta import Venta, DetalleVenta
 from app.db.models.catalogo import Producto
-from app.db.models.inventario import MovimientoInventario, TipoMovimiento
+from app.db.models.inventario import MovimientoInventario, TipoMovimiento, Inventario
+from app.db.models.cliente import Cliente
 from app.db.models.proveedor import ProductoProveedor, Proveedor, OrdenCompra, DetalleOrdenCompra
 
 
@@ -205,3 +206,63 @@ def get_top_productos_comprados(session: Session, limit: int = 10) -> List[Dict[
             "total_invertido": r.total_invertido
         } for r in results
     ]
+def get_resumen_dashboard(session: Session) -> Dict[str, Any]:
+    """Obtiene métricas rápidas para las tarjetas del dashboard"""
+    ahora = datetime.now()
+    hoy_inicio = ahora.replace(hour=0, minute=0, second=0, microsecond=0)
+    
+    # 1. Ingresos hoy
+    total_hoy = session.exec(
+        select(func.sum(Venta.total)).where(Venta.fecha >= hoy_inicio)
+    ).one() or 0.0
+    
+    # 2. Órdenes hoy
+    count_hoy = session.exec(
+        select(func.count(Venta.id)).where(Venta.fecha >= hoy_inicio)
+    ).one() or 0
+    
+    # 3. Stock bajo
+    count_bajo = session.exec(
+        select(func.count(Inventario.id)).where(Inventario.cantidad_actual <= Inventario.cantidad_minima)
+    ).one() or 0
+    
+    # 4. Nuevos clientes (últimos 7 días)
+    hace_semana = ahora - timedelta(days=7)
+    count_clientes = session.exec(
+        select(func.count(Cliente.id)).where(Cliente.fecha_registro >= hace_semana)
+    ).one() or 0
+    
+    return {
+        "ingresos_hoy": total_hoy,
+        "ordenes_hoy": count_hoy,
+        "stock_bajo": count_bajo,
+        "nuevos_clientes_7d": count_clientes
+    }
+
+
+def get_productos_destacados(session: Session) -> Dict[str, Any]:
+    """Obtiene el producto estrella en cantidad e ingresos"""
+    # Más vendido (Cantidad)
+    mas_vendido_stmt = (
+        select(Producto.nombre, func.sum(DetalleVenta.cantidad).label("total"))
+        .join(DetalleVenta, DetalleVenta.id_producto == Producto.id)
+        .group_by(Producto.id, Producto.nombre)
+        .order_by(desc("total"))
+        .limit(1)
+    )
+    mas_vendido = session.exec(mas_vendido_stmt).first()
+    
+    # Más rentable (Ingresos totales - simplificado si no hay costo variable por lote)
+    mas_rentable_stmt = (
+        select(Producto.nombre, func.sum(DetalleVenta.subtotal).label("total"))
+        .join(DetalleVenta, DetalleVenta.id_producto == Producto.id)
+        .group_by(Producto.id, Producto.nombre)
+        .order_by(desc("total"))
+        .limit(1)
+    )
+    mas_rentable = session.exec(mas_rentable_stmt).first()
+    
+    return {
+        "mas_vendido": {"nombre": mas_vendido[0], "valor": mas_vendido[1]} if mas_vendido else None,
+        "mas_rentable": {"nombre": mas_rentable[0], "valor": mas_rentable[1]} if mas_rentable else None
+    }
