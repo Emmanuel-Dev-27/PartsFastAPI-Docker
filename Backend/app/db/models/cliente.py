@@ -6,6 +6,7 @@ from sqlmodel import Field, SQLModel, Relationship
 class Cliente(SQLModel, table=True):
     """Información de clientes"""
     id: Optional[int] = Field(default=None, primary_key=True)
+    identificacion: str = Field(unique=True, index=True, max_length=50)
     nombre: str = Field(index=True, max_length=200)
     telefono: Optional[str] = Field(default=None, max_length=50)
     email: str = Field(unique=True, index=True, max_length=100)
@@ -18,6 +19,7 @@ class Cliente(SQLModel, table=True):
 
 
 class ClienteCreate(SQLModel):
+    identificacion: str
     nombre: str
     email: str
     telefono: Optional[str] = None
@@ -26,6 +28,7 @@ class ClienteCreate(SQLModel):
 
 class ClienteRead(SQLModel):
     id: int
+    identificacion: str
     nombre: str
     email: str
     telefono: Optional[str]
@@ -35,6 +38,7 @@ class ClienteRead(SQLModel):
 
 
 class ClienteUpdate(SQLModel):
+    identificacion: Optional[str] = None
     nombre: Optional[str] = None
     email: Optional[str] = None
     telefono: Optional[str] = None

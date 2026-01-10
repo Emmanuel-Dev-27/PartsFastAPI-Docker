@@ -42,14 +42,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [token, fetchUserProfile]);
 
   const login = (newToken: string, username: string) => {
-    setToken(newToken);
+    localStorage.setItem('token', newToken);
     localStorage.setItem('user_name', username);
+    setToken(newToken);
   };
 
   const logout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user_name');
     setToken(null);
     setUser(null);
-    localStorage.removeItem('user_name');
   };
 
   return (

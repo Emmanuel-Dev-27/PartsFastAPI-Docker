@@ -13,20 +13,21 @@ import Inventory from './Inventory';
 import UserManagement from '../components/UserManagement';
 import Customers from './Customers';
 import Sales from './Sales';
+import Statistics from './Statistics';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState('Overview');
+  const [activeTab, setActiveTab] = useState('Sales');
 
   const navItems = useMemo(() => {
     const items = [
-      { name: 'Overview', icon: LayoutDashboard },
-      { name: 'Inventory', icon: Package },
       { name: 'Sales', icon: ShoppingCart },
+      { name: 'Inventory', icon: Package },
       { name: 'Customers', icon: Users },
     ];
 
     if (user?.role === 'ADMIN' || user?.role === 'GERENTE') {
+      items.unshift({ name: 'Statistics', icon: LayoutDashboard });
       items.push({ name: 'Users', icon: UserCog });
     }
 
@@ -35,6 +36,8 @@ export default function Dashboard() {
 
   const renderContent = () => {
     switch (activeTab) {
+      case 'Statistics':
+        return <Statistics />;
       case 'Inventory':
         return <Inventory />;
       case 'Users':
@@ -46,7 +49,7 @@ export default function Dashboard() {
       default:
         return (
           <article style={{ minHeight: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <p>Content for {activeTab} will appear here.</p>
+            <p>El contenido para {activeTab} aparecerá aquí.</p>
           </article>
         );
     }
@@ -54,11 +57,11 @@ export default function Dashboard() {
 
   return (
     <div className="container-fluid" style={{ display: 'flex', minHeight: '100vh' }}>
-      {/* Sidebar - using a custom aside style since Pico doesn't enforce a sidebar layout */}
+      {/* Sidebar */}
       <aside style={{ width: '250px', padding: '20px', borderRight: '1px solid var(--pico-muted-border-color)', display: 'flex', flexDirection: 'column' }}>
         <hgroup>
           <h3>PartsFast</h3>
-          <p>Admin System ({user?.role})</p>
+          <p>Sistema Admin ({user?.role})</p>
         </hgroup>
 
         <nav>
@@ -73,7 +76,11 @@ export default function Dashboard() {
                     style={{ width: '100%', display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'flex-start' }}
                   >
                     <Icon size={18} />
-                    {item.name}
+                    {item.name === 'Statistics' ? 'Estadísticas' :
+                      item.name === 'Inventory' ? 'Inmventario' :
+                        item.name === 'Sales' ? 'Ventas' :
+                          item.name === 'Customers' ? 'Clientes' :
+                            item.name === 'Users' ? 'Usuarios' : item.name}
                   </button>
                 </li>
               );
@@ -83,7 +90,7 @@ export default function Dashboard() {
 
         <footer style={{ marginTop: 'auto', paddingTop: '20px', borderTop: '1px solid var(--pico-muted-border-color)' }}>
           <div style={{ marginBottom: '10px' }}>
-            <strong>{user?.username || 'User'}</strong>
+            <strong>{user?.username || 'Usuario'}</strong>
           </div>
           <button
             className="secondary outline"
@@ -91,7 +98,7 @@ export default function Dashboard() {
             style={{ width: '100%', display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'center' }}
           >
             <LogOut size={16} />
-            Sign Out
+            Cerrar Sesión
           </button>
         </footer>
       </aside>
@@ -99,36 +106,16 @@ export default function Dashboard() {
       {/* Main Content */}
       <main style={{ flex: 1, padding: '20px' }}>
         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '40px' }}>
-          <h2>{activeTab}</h2>
+          <h2>{activeTab === 'Statistics' ? 'Panel de Estadísticas' :
+            activeTab === 'Inventory' ? 'Inventario de Productos' :
+              activeTab === 'Sales' ? 'Punto de Venta' :
+                activeTab === 'Customers' ? 'Directorio de Clientes' :
+                  activeTab === 'Users' ? 'Gestión de Usuarios' : activeTab}</h2>
           <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-            <input type="search" placeholder="Search..." style={{ marginBottom: 0 }} />
+            <input type="search" placeholder="Buscar..." style={{ marginBottom: 0 }} />
             <Bell size={24} />
           </div>
         </header>
-
-        {/* Action Area */}
-        <div className="grid">
-          <article>
-            <header>Total Revenue</header>
-            <h3>$45,231.89</h3>
-            <footer>+20.1% from last month</footer>
-          </article>
-          <article>
-            <header>Active Orders</header>
-            <h3>23</h3>
-            <footer>5 pending shipment</footer>
-          </article>
-          <article>
-            <header>Low Stock</header>
-            <h3>12</h3>
-            <footer>Items require validation</footer>
-          </article>
-          <article>
-            <header>New Customers</header>
-            <h3>+48</h3>
-            <footer>This week</footer>
-          </article>
-        </div>
 
         <div style={{ marginTop: '20px' }}>
           {renderContent()}

@@ -15,9 +15,9 @@ router = APIRouter(prefix="/clientes", tags=["clientes"])
 async def crear_cliente(
     cliente: ClienteCreate,
     session: Session = Depends(get_session),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE, UserRole.VENDEDOR]))
 ):
-    """Crea un nuevo cliente (requiere inicio de sesión)"""
+    """Crea un nuevo cliente (requiere sesión y rol operativo)"""
     return crud_cliente.create_cliente(session, cliente)
 
 

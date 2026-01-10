@@ -12,6 +12,7 @@ interface Product {
 
 interface Customer {
   id: number;
+  identificacion: string;
   nombre: string;
   email: string;
 }
@@ -30,6 +31,16 @@ export default function Sales() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [saleSuccess, setSaleSuccess] = useState(false);
 
+  // New Customer Modal
+  const [showCustomerModal, setShowCustomerModal] = useState(false);
+  const [newCustomer, setNewCustomer] = useState({
+    identificacion: '',
+    nombre: '',
+    email: '',
+    telefono: '',
+    direccion: ''
+  });
+
   // Search products
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
@@ -46,7 +57,7 @@ export default function Sales() {
   // Search customers
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
-      if (customerSearch.length > 2) {
+      if (customerSearch.length > 1) {
         fetchCustomers();
       } else {
         setCustomers([]);
@@ -71,6 +82,19 @@ export default function Sales() {
       setCustomers(response.data);
     } catch (error) {
       console.error('Error fetching customers:', error);
+    }
+  };
+
+  const handleRegisterCustomer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const response = await client.post('/clientes', newCustomer);
+      setSelectedCustomer(response.data);
+      setShowCustomerModal(false);
+      setNewCustomer({ identificacion: '', nombre: '', email: '', telefono: '', direccion: '' });
+    } catch (error) {
+      console.error('Error registering customer:', error);
+      alert('Error al registrar cliente. Verifique los datos.');
     }
   };
 
@@ -121,6 +145,7 @@ export default function Sales() {
       setSaleSuccess(true);
       setCart([]);
       setSelectedCustomer(null);
+      setCustomerSearch('');
     } catch (error) {
       console.error('Error processing sale:', error);
       alert('Error al procesar la venta. Verifique el stock.');
@@ -146,6 +171,61 @@ export default function Sales() {
 
   return (
     <div className="grid" style={{ gridTemplateColumns: '1fr 350px', gap: '2rem' }}>
+      {/* Modal de Registro Rápido de Cliente */}
+      <dialog open={showCustomerModal}>
+        <article>
+          <header>
+            <button aria-label="Close" rel="prev" onClick={() => setShowCustomerModal(false)}></button>
+            Registro Rápido de Cliente
+          </header>
+          <form onSubmit={handleRegisterCustomer}>
+            <div className="grid">
+              <label>
+                Identificación (DNI/RUC)
+                <input
+                  type="text"
+                  value={newCustomer.identificacion}
+                  onChange={e => setNewCustomer({ ...newCustomer, identificacion: e.target.value })}
+                  required
+                />
+              </label>
+              <label>
+                Nombre Completo
+                <input
+                  type="text"
+                  value={newCustomer.nombre}
+                  onChange={e => setNewCustomer({ ...newCustomer, nombre: e.target.value })}
+                  required
+                />
+              </label>
+            </div>
+            <div className="grid">
+              <label>
+                Email
+                <input
+                  type="email"
+                  value={newCustomer.email}
+                  onChange={e => setNewCustomer({ ...newCustomer, email: e.target.value })}
+                  required
+                />
+              </label>
+              <label>
+                Teléfono
+                <input
+                  type="text"
+                  value={newCustomer.telefono}
+                  onChange={e => setNewCustomer({ ...newCustomer, telefono: e.target.value })}
+                />
+              </label>
+            </div>
+            <footer>
+              <button type="button" className="secondary" onClick={() => setShowCustomerModal(false)}>Cancelar</button>
+              <button type="submit">Guardar Cliente</button>
+            </footer>
+          </form>
+        </article>
+      </dialog>
+
       {/* Left Column: POS Interface */}
       <div>
         <hgroup>
@@ -245,45 +325,56 @@ export default function Sales() {
 
           {/* Customer Selection */}
           <div style={{ marginBottom: '1rem' }}>
-            <label>
-              Cliente
-              <div style={{ position: 'relative' }}>
-                <input
-                  type="text"
-                  placeholder="Buscar cliente..."
-                  value={selectedCustomer ? selectedCustomer.nombre : customerSearch}
-                  onChange={(e) => {
-                    setCustomerSearch(e.target.value);
-                    setSelectedCustomer(null);
-                  }}
-                />
-                {customers.length > 0 && !selectedCustomer && (
-                  <div style={{
-                    position: 'absolute',
-                    top: '100%',
-                    left: 0,
-                    right: 0,
-                    zIndex: 100,
-                    backgroundColor: 'var(--pico-card-background-color)',
-                    border: '1px solid var(--pico-muted-border-color)'
-                  }}>
-                    {customers.map(c => (
-                      <div
-                        key={c.id}
-                        onClick={() => {
-                          setSelectedCustomer(c);
-                          setCustomerSearch('');
-                          setCustomers([]);
-                        }}
-                        style={{ padding: '5px 10px', cursor: 'pointer' }}
-                      >
-                        {c.nombre}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '5px' }}>
+              <label style={{ marginBottom: 0 }}>Cliente (Identificación)</label>
+              <button
+                className="outline"
+                style={{ padding: '3px 8px', fontSize: '0.8rem', border: 'none' }}
+                onClick={() => {
+                  setNewCustomer({ ...newCustomer, identificacion: customerSearch });
+                  setShowCustomerModal(true);
+                }}
+              >
+                + Nuevo
+              </button>
+            </div>
+            <div style={{ position: 'relative' }}>
+              <input
+                type="text"
+                placeholder="Nro Identificación o Nombre..."
+                value={selectedCustomer ? `${selectedCustomer.nombre} (${selectedCustomer.identificacion})` : customerSearch}
+                onChange={(e) => {
+                  setCustomerSearch(e.target.value);
+                  setSelectedCustomer(null);
+                }}
+              />
+              {customers.length > 0 && !selectedCustomer && (
+                <div style={{
+                  position: 'absolute',
+                  top: '100%',
+                  left: 0,
+                  right: 0,
+                  zIndex: 100,
+                  backgroundColor: 'var(--pico-card-background-color)',
+                  border: '1px solid var(--pico-muted-border-color)',
+                  boxShadow: 'var(--pico-box-shadow)'
+                }}>
+                  {customers.map(c => (
+                    <div
+                      key={c.id}
+                      onClick={() => {
+                        setSelectedCustomer(c);
+                        setCustomerSearch('');
+                        setCustomers([]);
+                      }}
+                      style={{ padding: '8px 10px', cursor: 'pointer', borderBottom: '1px solid var(--pico-muted-border-color)' }}
+                    >
+                      <strong>{c.identificacion}</strong> - {c.nombre}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
             {!selectedCustomer && (
               <small style={{ color: 'var(--pico-secondary)' }}>Venta al público general if non selected</small>
             )}

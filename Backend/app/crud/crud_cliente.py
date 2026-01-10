@@ -29,7 +29,9 @@ def get_clientes(session: Session, skip: int = 0, limit: int = 100, q: Optional[
     if q:
         search = f"%{q}%"
         statement = statement.where(
-            (Cliente.nombre.ilike(search)) | (Cliente.email.ilike(search))
+            (Cliente.nombre.ilike(search)) | 
+            (Cliente.email.ilike(search)) |
+            (Cliente.identificacion.ilike(search))
         )
     statement = statement.offset(skip).limit(limit)
     return list(session.exec(statement).all())
