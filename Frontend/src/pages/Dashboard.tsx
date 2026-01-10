@@ -5,7 +5,6 @@ import {
   ShoppingCart,
   Users,
   LogOut,
-  Search,
   Bell
 } from 'lucide-react';
 import { useState } from 'react';
