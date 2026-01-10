@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 from fastapi import APIRouter, Depends
 from sqlmodel import Session
 
@@ -23,12 +23,13 @@ async def crear_cliente(
 
 @router.get("", response_model=List[ClienteRead])
 async def listar_clientes(
+    q: Optional[str] = None,
     skip: int = 0,
     limit: int = 100,
     session: Session = Depends(get_session)
 ):
-    """Lista todos los clientes"""
-    return crud_cliente.get_clientes(session, skip, limit)
+    """Lista todos los clientes o busca por nombre/email"""
+    return crud_cliente.get_clientes(session, skip, limit, q)
 
 
 @router.get("/{id_cliente}", response_model=ClienteRead)

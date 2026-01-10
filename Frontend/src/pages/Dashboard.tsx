@@ -11,6 +11,8 @@ import {
 import { useState, useMemo } from 'react';
 import Inventory from './Inventory';
 import UserManagement from '../components/UserManagement';
+import Customers from './Customers';
+import Sales from './Sales';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
@@ -37,6 +39,10 @@ export default function Dashboard() {
         return <Inventory />;
       case 'Users':
         return <UserManagement />;
+      case 'Customers':
+        return <Customers />;
+      case 'Sales':
+        return <Sales />;
       default:
         return (
           <article style={{ minHeight: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

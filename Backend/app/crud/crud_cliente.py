@@ -24,8 +24,14 @@ def get_cliente(session: Session, id_cliente: int) -> Cliente:
     return cliente
 
 
-def get_clientes(session: Session, skip: int = 0, limit: int = 100) -> List[Cliente]:
-    statement = select(Cliente).offset(skip).limit(limit)
+def get_clientes(session: Session, skip: int = 0, limit: int = 100, q: Optional[str] = None) -> List[Cliente]:
+    statement = select(Cliente)
+    if q:
+        search = f"%{q}%"
+        statement = statement.where(
+            (Cliente.nombre.ilike(search)) | (Cliente.email.ilike(search))
+        )
+    statement = statement.offset(skip).limit(limit)
     return list(session.exec(statement).all())
 
 
