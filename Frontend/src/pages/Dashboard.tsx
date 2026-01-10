@@ -62,8 +62,20 @@ export default function Dashboard() {
 
   return (
     <div className="container-fluid" style={{ display: 'flex', minHeight: '100vh' }}>
-      {/* Sidebar */}
-      <aside style={{ width: '250px', padding: '20px', borderRight: '1px solid var(--pico-muted-border-color)', display: 'flex', flexDirection: 'column' }}>
+      {/* Sidebar - Ahora Fijo */}
+      <aside style={{
+        width: '250px',
+        padding: '20px',
+        borderRight: '1px solid var(--pico-muted-border-color)',
+        display: 'flex',
+        flexDirection: 'column',
+        position: 'fixed',
+        left: 0,
+        top: 0,
+        bottom: 0,
+        height: '100vh',
+        overflowY: 'auto'
+      }}>
         <hgroup>
           <h3>PartsFast</h3>
           <p>Sistema Admin ({user?.role})</p>
@@ -109,8 +121,14 @@ export default function Dashboard() {
         </footer>
       </aside>
 
-      {/* Main Content */}
-      <main style={{ flex: 1, padding: '20px' }}>
+      {/* Main Content - Ajustado por el sidebar fijo */}
+      <main style={{
+        flex: 1,
+        padding: '20px',
+        marginLeft: '250px',
+        minHeight: '100vh',
+        backgroundColor: 'var(--pico-background-color)'
+      }}>
         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '40px' }}>
           <h2>{activeTab === 'Statistics' ? 'Panel de Estadísticas' :
             activeTab === 'Inventory' ? 'Inventario de Productos' :

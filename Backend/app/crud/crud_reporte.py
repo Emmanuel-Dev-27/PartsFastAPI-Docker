@@ -221,9 +221,11 @@ def get_resumen_dashboard(session: Session) -> Dict[str, Any]:
         select(func.count(Venta.id)).where(Venta.fecha >= hoy_inicio)
     ).one() or 0
     
-    # 3. Stock bajo
+    # 3. Stock bajo (Uniendo con Producto para obtener stock_minimo)
     count_bajo = session.exec(
-        select(func.count(Inventario.id)).where(Inventario.cantidad_actual <= Inventario.cantidad_minima)
+        select(func.count(Inventario.id))
+        .join(Producto, Inventario.id_producto == Producto.id)
+        .where(Inventario.cantidad_actual <= Producto.stock_minimo)
     ).one() or 0
     
     # 4. Nuevos clientes (últimos 7 días)
@@ -233,7 +235,7 @@ def get_resumen_dashboard(session: Session) -> Dict[str, Any]:
     ).one() or 0
     
     return {
-        "ingresos_hoy": total_hoy,
+        "ingresos_hoy": float(total_hoy),
         "ordenes_hoy": count_hoy,
         "stock_bajo": count_bajo,
         "nuevos_clientes_7d": count_clientes
