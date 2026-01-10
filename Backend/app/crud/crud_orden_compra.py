@@ -183,7 +183,9 @@ def registrar_recepcion(
     detalles = session.exec(statement).all()
     
     # Procesar cada detalle de recepción
-    for id_detalle, cantidad_recibida in recepcion_data.detalles_recepcion.items():
+    for id_detalle, datos in recepcion_data.detalles_recepcion.items():
+        cantidad_recibida = datos.cantidad_recibida
+        
         # Buscar el detalle
         detalle = session.get(DetalleOrdenCompra, id_detalle)
         if not detalle or detalle.id_orden_compra != id_orden:
@@ -207,6 +209,13 @@ def registrar_recepcion(
         # Actualizar cantidad recibida
         detalle.cantidad_recibida = cantidad_recibida
         session.add(detalle)
+        
+        # Actualizar precio de venta del producto si se proporciona
+        if datos.nuevo_precio_venta is not None:
+            producto = session.get(Producto, detalle.id_producto)
+            if producto:
+                producto.precio_venta = datos.nuevo_precio_venta
+                session.add(producto)
         
         # Registrar entrada en inventario
         if cantidad_recibida > 0:

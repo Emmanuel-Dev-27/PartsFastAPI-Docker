@@ -6,7 +6,8 @@ import {
   Users,
   LogOut,
   Bell,
-  UserCog
+  UserCog,
+  Truck
 } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import Inventory from './Inventory';
@@ -14,6 +15,7 @@ import UserManagement from '../components/UserManagement';
 import Customers from './Customers';
 import Sales from './Sales';
 import Statistics from './Statistics';
+import Purchases from './Purchases';
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
@@ -28,6 +30,7 @@ export default function Dashboard() {
 
     if (user?.role === 'ADMIN' || user?.role === 'GERENTE') {
       items.unshift({ name: 'Statistics', icon: LayoutDashboard });
+      items.push({ name: 'Purchases', icon: Truck });
       items.push({ name: 'Users', icon: UserCog });
     }
 
@@ -46,6 +49,8 @@ export default function Dashboard() {
         return <Customers />;
       case 'Sales':
         return <Sales />;
+      case 'Purchases':
+        return <Purchases />;
       default:
         return (
           <article style={{ minHeight: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -80,7 +85,8 @@ export default function Dashboard() {
                       item.name === 'Inventory' ? 'Inmventario' :
                         item.name === 'Sales' ? 'Ventas' :
                           item.name === 'Customers' ? 'Clientes' :
-                            item.name === 'Users' ? 'Usuarios' : item.name}
+                            item.name === 'Purchases' ? 'Suministros' :
+                              item.name === 'Users' ? 'Usuarios' : item.name}
                   </button>
                 </li>
               );
@@ -110,7 +116,8 @@ export default function Dashboard() {
             activeTab === 'Inventory' ? 'Inventario de Productos' :
               activeTab === 'Sales' ? 'Punto de Venta' :
                 activeTab === 'Customers' ? 'Directorio de Clientes' :
-                  activeTab === 'Users' ? 'Gestión de Usuarios' : activeTab}</h2>
+                  activeTab === 'Purchases' ? 'Gestión de Suministros (Compras)' :
+                    activeTab === 'Users' ? 'Gestión de Usuarios' : activeTab}</h2>
           <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
             <input type="search" placeholder="Buscar..." style={{ marginBottom: 0 }} />
             <Bell size={24} />

@@ -157,6 +157,12 @@ class OrdenCompraRead(SQLModel):
     notas: Optional[str]
 
 
+class DetalleRecepcionInput(SQLModel):
+    """Input para cada item en la recepción"""
+    cantidad_recibida: int
+    nuevo_precio_venta: Optional[float] = None
+
+
 class RecepcionCreate(SQLModel):
     """Schema para registrar recepción de orden"""
-    detalles_recepcion: dict[int, int]  # {id_detalle: cantidad_recibida}
+    detalles_recepcion: dict[int, DetalleRecepcionInput]  # {id_detalle: datos_recepcion}

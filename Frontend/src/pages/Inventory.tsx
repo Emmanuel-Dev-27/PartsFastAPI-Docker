@@ -13,6 +13,7 @@ interface Product {
   precio_venta: number;
   stock_minimo: number;
   codigo_fabricante: string;
+  stock_actual: number; // Nueva propiedad
 }
 
 export default function Inventory() {
@@ -60,11 +61,11 @@ export default function Inventory() {
   return (
     <article>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3>Product Inventory</h3>
+        <h3>Inventario de Productos</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <input
             type="search"
-            placeholder="Search products..."
+            placeholder="Buscar productos..."
             style={{ marginBottom: 0, width: '300px' }}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -73,18 +74,18 @@ export default function Inventory() {
       </header>
 
       {loading ? (
-        <div aria-busy="true">Loading inventory...</div>
+        <div aria-busy="true">Cargando inventario...</div>
       ) : (
         <div style={{ overflowX: 'auto' }}>
           <table className="striped">
             <thead>
               <tr>
                 <th scope="col">SKU</th>
-                <th scope="col">Product Name</th>
-                <th scope="col">Brand</th>
-                <th scope="col">Category</th>
-                <th scope="col">Price</th>
-                <th scope="col">Actions</th>
+                <th scope="col">Producto</th>
+                <th scope="col">Categoría</th>
+                <th scope="col">Stock</th>
+                <th scope="col">Precio</th>
+                <th scope="col">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -92,8 +93,15 @@ export default function Inventory() {
                 <tr key={product.id}>
                   <td><strong>{product.sku}</strong></td>
                   <td>{product.nombre}</td>
-                  <td>{product.marca?.nombre}</td>
-                  <td>{product.categoria?.nombre}</td>
+                  <td>{product.categoria?.nombre || 'General'}</td>
+                  <td>
+                    <span style={{
+                      color: (product.stock_actual <= product.stock_minimo) ? 'var(--pico-del-color)' : 'inherit',
+                      fontWeight: (product.stock_actual <= product.stock_minimo) ? 'bold' : 'normal'
+                    }}>
+                      {product.stock_actual}
+                    </span>
+                  </td>
                   <td>${product.precio_venta.toFixed(2)}</td>
                   <td>
                     <button
@@ -101,7 +109,7 @@ export default function Inventory() {
                       style={{ padding: '0.2rem 0.5rem', fontSize: '0.8rem' }}
                       onClick={() => setEditingProduct(product)}
                     >
-                      Edit
+                      Editar
                     </button>
                   </td>
                 </tr>

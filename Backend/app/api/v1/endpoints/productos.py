@@ -4,7 +4,11 @@ from sqlmodel import Session
 
 from app.db.session import get_session
 from app.crud import crud_producto
-from app.db.models.catalogo import Producto, ProductoUpdate
+from app.db.models.catalogo import (
+    Producto, ProductoUpdate, ProductoCreate, MarcaCreate, CategoriaCreate, Marca, Categoria
+)
+from app.auth.security import RoleChecker
+from app.db.models.auth import User, UserRole
 
 router = APIRouter(prefix="/productos", tags=["productos"])
 
@@ -56,4 +60,34 @@ async def actualizar_producto(
         session=session, db_producto=producto, producto_in=producto_in
     )
     return producto_actualizado
+
+
+@router.post("/", response_model=Producto)
+async def crear_producto(
+    producto_in: ProductoCreate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
+    """Crea un nuevo producto (ADMIN/GERENTE)"""
+    return crud_producto.create_producto(session, producto_in)
+
+
+@router.post("/marcas", response_model=Marca)
+async def crear_marca(
+    marca_in: MarcaCreate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
+    """Crea una nueva marca (ADMIN/GERENTE)"""
+    return crud_producto.create_marca(session, marca_in)
+
+
+@router.post("/categorias", response_model=Categoria)
+async def crear_categoria(
+    categoria_in: CategoriaCreate,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
+    """Crea una nueva categoría (ADMIN/GERENTE)"""
+    return crud_producto.create_categoria(session, categoria_in)
 

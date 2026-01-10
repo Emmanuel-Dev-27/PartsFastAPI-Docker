@@ -11,10 +11,18 @@ class Marca(SQLModel, table=True):
     productos: List["Producto"] = Relationship(back_populates="marca")
 
 
+class MarcaCreate(SQLModel):
+    nombre: str
+
+
 class Categoria(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     nombre: str
     productos: List["Producto"] = Relationship(back_populates="categoria")
+
+
+class CategoriaCreate(SQLModel):
+    nombre: str
 
 
 # Mantengo compatibilidad: Vehiculo y Compatibilidad en archivo propio o aquí
@@ -57,6 +65,21 @@ class Producto(SQLModel, table=True):
     
     # Relación con inventario
     inventario: Optional["Inventario"] = Relationship(back_populates="producto")
+
+    @property
+    def stock_actual(self) -> int:
+        return self.inventario.cantidad_actual if self.inventario else 0
+
+
+class ProductoCreate(SQLModel):
+    sku: str
+    codigo_fabricante: str
+    nombre: str
+    es_universal: bool = False
+    precio_venta: float
+    stock_minimo: int = 5
+    id_marca: int
+    id_categoria: int
 
 
 class ProductoUpdate(SQLModel):

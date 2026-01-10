@@ -1,6 +1,9 @@
 from typing import Optional, List
 from sqlmodel import Session, select, or_, func, desc, asc
-from app.db.models.catalogo import Producto, Marca, Categoria, Vehiculo, Compatibilidad, ProductoUpdate
+from app.db.models.catalogo import (
+    Producto, Marca, Categoria, Vehiculo, Compatibilidad, 
+    ProductoUpdate, ProductoCreate, MarcaCreate, CategoriaCreate
+)
 from app.db.models.inventario import Inventario
 
 
@@ -70,7 +73,14 @@ def get_productos_paginados(
     results = session.exec(statement).all()
 
     return {
-        "items": results,
+        "items": [
+            {
+                **p.model_dump(),
+                "marca": p.marca,
+                "categoria": p.categoria,
+                "stock_actual": p.stock_actual
+            } for p in results
+        ],
         "total": total,
         "offset": offset,
         "limit": limit
@@ -90,10 +100,41 @@ def get_producto(session: Session, producto_id: int) -> Optional[Producto]:
 
 
 def update_producto(session: Session, db_producto: Producto, producto_in: ProductoUpdate) -> Producto:
-    producto_data = producto_in.dict(exclude_unset=True)
+    producto_data = producto_in.model_dump(exclude_unset=True)
     for key, value in producto_data.items():
         setattr(db_producto, key, value)
     session.add(db_producto)
     session.commit()
     session.refresh(db_producto)
     return db_producto
+
+
+def create_producto(session: Session, producto_in: ProductoCreate) -> Producto:
+    db_producto = Producto(**producto_in.model_dump())
+    session.add(db_producto)
+    session.commit()
+    session.refresh(db_producto)
+    
+    # Inicializar inventario en 0
+    from app.db.models.inventario import Inventario
+    db_inventario = Inventario(id_producto=db_producto.id, cantidad_actual=0)
+    session.add(db_inventario)
+    session.commit()
+    
+    return db_producto
+
+
+def create_marca(session: Session, marca_in: MarcaCreate) -> Marca:
+    db_marca = Marca(**marca_in.model_dump())
+    session.add(db_marca)
+    session.commit()
+    session.refresh(db_marca)
+    return db_marca
+
+
+def create_categoria(session: Session, categoria_in: CategoriaCreate) -> Categoria:
+    db_categoria = Categoria(**categoria_in.model_dump())
+    session.add(db_categoria)
+    session.commit()
+    session.refresh(db_categoria)
+    return db_categoria
