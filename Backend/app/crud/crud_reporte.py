@@ -16,27 +16,43 @@ def get_ventas_por_periodo(session: Session, periodo: str = "diario") -> List[Di
     if periodo == "diario":
         # Ventas de los últimos 30 días agrupadas por día
         dias_atras = 30
-        grouper = func.date(Venta.fecha)
+        grouper = func.to_char(Venta.fecha, 'YYYY-MM-DD')
     elif periodo == "semanal":
         # Ventas de las últimas 12 semanas
         dias_atras = 7 * 12
-        grouper = func.strftime('%Y-W%W', Venta.fecha)  # ISO week
+        grouper = func.to_char(Venta.fecha, 'IYYY-"W"IW')  # ISO week
     else:  # mensual
         # Ventas de los últimos 12 meses
         dias_atras = 365
-        grouper = func.strftime('%Y-%m', Venta.fecha)
+        grouper = func.to_char(Venta.fecha, 'YYYY-MM')
     
     fecha_inicio = datetime.now() - timedelta(days=dias_atras)
     
     statement = (
-        select(grouper.label("fecha"), func.sum(Venta.total).label("total"), func.count(Venta.id).label("cantidad"))
+        select(
+            grouper.label("fecha"), 
+            func.sum(Venta.total).label("total"), 
+            func.count(Venta.id.distinct()).label("cantidad"),
+            func.sum(DetalleVenta.cantidad * ProductoProveedor.precio_compra).label("costo")
+        )
+        .join(DetalleVenta, DetalleVenta.id_venta == Venta.id)
+        .join(ProductoProveedor, (ProductoProveedor.id_producto == DetalleVenta.id_producto), isouter=True)
         .where(Venta.fecha >= fecha_inicio)
         .group_by("fecha")
         .order_by("fecha")
     )
     
     results = session.exec(statement).all()
-    return [{"periodo": r.fecha, "total": r.total, "ventas_count": r.cantidad} for r in results]
+    
+    # Procesamos resultados para asegurar que si no hay costo (None), sea 0
+    return [
+        {
+            "periodo": r.fecha, 
+            "total": float(r.total), 
+            "beneficio": float(r.total - (r.costo or 0)),
+            "ventas_count": r.cantidad
+        } for r in results
+    ]
 
 
 def get_top_productos_vendidos(session: Session, limit: int = 10) -> List[Dict[str, Any]]:
@@ -240,6 +256,26 @@ def get_resumen_dashboard(session: Session) -> Dict[str, Any]:
         "stock_bajo": count_bajo,
         "nuevos_clientes_7d": count_clientes
     }
+
+
+def get_alertas_recientes(session: Session, limit: int = 5) -> List[Dict[str, Any]]:
+    """Obtiene las alertas de stock más recientes que están activas"""
+    statement = (
+        select(AlertaStock)
+        .where(AlertaStock.estado == EstadoAlerta.ACTIVA)
+        .order_by(desc(AlertaStock.fecha_creacion))
+        .limit(limit)
+    )
+    results = session.exec(statement).all()
+    return [
+        {
+            "id": a.id,
+            "producto": a.producto.nombre if a.producto else "Producto Desconocido",
+            "cantidad_actual": a.cantidad_actual,
+            "stock_minimo": a.stock_minimo,
+            "fecha": a.fecha_creacion.isoformat()
+        } for a in results
+    ]
 
 
 def get_productos_destacados(session: Session) -> Dict[str, Any]:

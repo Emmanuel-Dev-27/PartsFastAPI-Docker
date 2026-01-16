@@ -93,3 +93,11 @@ async def reporte_productos_destacados(
 ):
     """Productos estrella en cantidad e ingresos"""
     return crud_reporte.get_productos_destacados(session)
+@router.get("/alertas-activas", response_model=List[Dict[str, Any]])
+async def reporte_alertas_activas(
+    limit: int = Query(5, ge=1, le=20),
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
+    """Obtiene las alertas de stock bajo más recientes"""
+    return crud_reporte.get_alertas_recientes(session, limit)

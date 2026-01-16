@@ -57,14 +57,21 @@ async def read_users_me(current_user: User = Depends(get_current_user)):
     return current_user
 
 
-@router.get("/users", response_model=List[UserRead], dependencies=[Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))])
-async def read_users(session: Session = Depends(get_session)):
+@router.get("/users", response_model=List[UserRead])
+async def read_users(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
     users = session.exec(select(User)).all()
     return users
 
 
-@router.post("/users", response_model=UserRead, dependencies=[Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))])
-async def create_user_admin(user_in: UserCreate, session: Session = Depends(get_session)):
+@router.post("/users", response_model=UserRead)
+async def create_user_admin(
+    user_in: UserCreate, 
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
     statement = select(User).where(User.username == user_in.username)
     found = session.exec(statement).first()
     if found:
@@ -84,8 +91,12 @@ async def create_user_admin(user_in: UserCreate, session: Session = Depends(get_
     return user
 
 
-@router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))])
-async def delete_user(user_id: int, session: Session = Depends(get_session)):
+@router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_user(
+    user_id: int, 
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
     user = session.get(User, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
@@ -94,19 +105,22 @@ async def delete_user(user_id: int, session: Session = Depends(get_session)):
     return None
 
 
-@router.patch("/users/{user_id}", response_model=UserRead, dependencies=[Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))])
+@router.patch("/users/{user_id}", response_model=UserRead)
 async def update_user(
     user_id: int, 
     user_in: UserUpdate, 
-    session: Session = Depends(get_session)
+    session: Session = Depends(get_session),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
 ):
     user = session.get(User, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     
-    user_data = user_in.dict(exclude_unset=True)
-    if "password" in user_data:
+    user_data = user_in.model_dump(exclude_unset=True)
+    if "password" in user_data and user_data["password"]:
         user_data["hashed_password"] = get_password_hash(user_data.pop("password"))
+    elif "password" in user_data:
+        user_data.pop("password")
         
     for key, value in user_data.items():
         setattr(user, key, value)

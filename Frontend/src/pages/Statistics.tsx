@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 import { TrendingUp, Package, Users, ShoppingBag, Star, DollarSign } from 'lucide-react';
 import client from '../api/client';
@@ -143,31 +143,61 @@ export default function Statistics() {
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={ventasData}>
+                <AreaChart data={ventasData}>
+                  <defs>
+                    <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="var(--pico-primary)" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="var(--pico-primary)" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="colorBeneficio" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="var(--pico-ins-color)" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="var(--pico-ins-color)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--pico-muted-border-color)" />
                   <XAxis
                     dataKey="periodo"
                     stroke="var(--pico-muted-color)"
                     fontSize={12}
-                    tickFormatter={(val) => val.split('-').slice(-2).join('/')}
+                    tickFormatter={(val) => val.split(/[-W]/).slice(-1)[0]}
                   />
-                  <YAxis stroke="var(--pico-muted-color)" fontSize={12} />
+                  <YAxis
+                    stroke="var(--pico-muted-color)"
+                    fontSize={12}
+                    tickFormatter={(val) => `$${val}`}
+                  />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: 'var(--pico-background-color)',
                       border: '1px solid var(--pico-muted-border-color)',
                       borderRadius: '8px'
                     }}
+                    formatter={(value: any, name: any) => [
+                      `$${Number(value).toLocaleString()}`,
+                      name === 'total' ? 'Ingresos Brutos' : 'Beneficio Neto'
+                    ]}
                   />
-                  <Line
+                  <Area
                     type="monotone"
                     dataKey="total"
+                    name="total"
                     stroke="var(--pico-primary)"
-                    strokeWidth={3}
-                    dot={{ r: 4, fill: 'var(--pico-primary)' }}
-                    activeDot={{ r: 6 }}
+                    strokeWidth={2}
+                    fillOpacity={1}
+                    fill="url(#colorTotal)"
+                    animationDuration={1500}
                   />
-                </LineChart>
+                  <Area
+                    type="monotone"
+                    dataKey="beneficio"
+                    name="beneficio"
+                    stroke="var(--pico-ins-color)"
+                    strokeWidth={3}
+                    fillOpacity={1}
+                    fill="url(#colorBeneficio)"
+                    animationDuration={2000}
+                  />
+                </AreaChart>
               </ResponsiveContainer>
             )}
           </div>

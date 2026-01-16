@@ -9,7 +9,8 @@ import {
   UserCog,
   Truck
 } from 'lucide-react';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import client from '../api/client';
 import Inventory from './Inventory';
 import UserManagement from '../components/UserManagement';
 import Customers from './Customers';
@@ -36,6 +37,22 @@ export default function Dashboard() {
 
     return items;
   }, [user?.role]);
+
+  const [alertas, setAlertas] = useState<any[]>([]);
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  useEffect(() => {
+    if (user?.role === 'ADMIN' || user?.role === 'GERENTE') {
+      fetchAlertas();
+    }
+  }, [user]);
+
+  const fetchAlertas = async () => {
+    try {
+      const resp = await client.get('/reportes/alertas-activas');
+      setAlertas(resp.data);
+    } catch (e) { console.error(e); }
+  };
 
   const renderContent = () => {
     switch (activeTab) {
@@ -94,7 +111,7 @@ export default function Dashboard() {
                   >
                     <Icon size={18} />
                     {item.name === 'Statistics' ? 'Estadísticas' :
-                      item.name === 'Inventory' ? 'Inmventario' :
+                      item.name === 'Inventory' ? 'Inventario' :
                         item.name === 'Sales' ? 'Ventas' :
                           item.name === 'Customers' ? 'Clientes' :
                             item.name === 'Purchases' ? 'Suministros' :
@@ -138,7 +155,69 @@ export default function Dashboard() {
                     activeTab === 'Users' ? 'Gestión de Usuarios' : activeTab}</h2>
           <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
             <input type="search" placeholder="Buscar..." style={{ marginBottom: 0 }} />
-            <Bell size={24} />
+            <div style={{ position: 'relative', cursor: 'pointer' }} onClick={() => setShowNotifications(!showNotifications)}>
+              <Bell size={24} />
+              {alertas.length > 0 && (
+                <span style={{
+                  position: 'absolute',
+                  top: '-5px',
+                  right: '-5px',
+                  backgroundColor: 'var(--pico-del-color)',
+                  color: 'white',
+                  borderRadius: '50%',
+                  width: '18px',
+                  height: '18px',
+                  fontSize: '10px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 'bold'
+                }}>
+                  {alertas.length}
+                </span>
+              )}
+
+              {showNotifications && (
+                <div style={{
+                  position: 'absolute',
+                  top: '100%',
+                  right: 0,
+                  width: '300px',
+                  backgroundColor: 'var(--pico-background-color)',
+                  border: '1px solid var(--pico-muted-border-color)',
+                  borderRadius: '8px',
+                  boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                  zIndex: 1000,
+                  padding: '10px'
+                }}>
+                  <h6 style={{ margin: '0 0 10px 0', fontSize: '0.9rem' }}>Alertas de Stock Bajo</h6>
+                  {alertas.length === 0 ? (
+                    <p style={{ fontSize: '0.8rem', margin: 0, opacity: 0.7 }}>No hay alertas activas</p>
+                  ) : (
+                    <ul style={{ padding: 0, margin: 0, listStyle: 'none' }}>
+                      {alertas.slice(0, 5).map((a, i) => (
+                        <li key={i} style={{
+                          padding: '8px 0',
+                          borderBottom: i < 4 ? '1px solid var(--pico-muted-border-color)' : 'none',
+                          fontSize: '0.8rem'
+                        }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                            <strong>{a.producto}</strong>
+                            <span style={{ color: 'var(--pico-del-color)' }}>{a.cantidad_actual} u.</span>
+                          </div>
+                          <small style={{ opacity: 0.6 }}>Mínimo: {a.stock_minimo}</small>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div style={{ textAlign: 'center', marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--pico-muted-border-color)' }}>
+                    <button className="outline" style={{ fontSize: '0.7rem', padding: '2px 10px', margin: 0 }} onClick={() => setActiveTab('Inventory')}>
+                      Gestionar Inventario
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

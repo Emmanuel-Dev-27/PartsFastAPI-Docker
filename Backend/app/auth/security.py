@@ -77,14 +77,13 @@ async def get_current_user(
     return user
 
 
-class RoleChecker:
-    def __init__(self, allowed_roles: list[UserRole]):
-        self.allowed_roles = allowed_roles
-
-    def __call__(self, user: User = Depends(get_current_user)):
-        if user.role not in self.allowed_roles:
+def RoleChecker(allowed_roles: list[UserRole]):
+    """Dependencia para verificar roles de usuario"""
+    def _role_checker(user: User = Depends(get_current_user)):
+        if user.role not in allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="No tiene permisos suficientes para realizar esta acción"
             )
         return user
+    return _role_checker
