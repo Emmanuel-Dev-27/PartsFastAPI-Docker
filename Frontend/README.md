@@ -1,73 +1,78 @@
-# React + TypeScript + Vite
+# PartsFastAPI: Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+La interfaz de usuario de **PartsFastAPI** está diseñada para ser rápida, responsiva y fácil de usar, permitiendo a los empleados gestionar el inventario y las ventas de manera eficiente.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Tecnologías Utilizadas
 
-## React Compiler
+- **React 19**: Biblioteca principal para la construcción de interfaces.
+- **TypeScript**: Para un desarrollo seguro y robusto.
+- **Vite**: Herramienta de construcción y servidor de desarrollo ultrarrápido.
+- **Pico.css**: Framework CSS minimalista y basado en clases semánticas.
+- **Lucide React**: Set de iconos elegantes y consistentes.
+- **Axios**: Cliente HTTP para las peticiones a la API.
+- **React Router Dom**: Gestión de navegación y rutas.
+- **Recharts**: Visualización de datos y estadísticas.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## Características Implementadas
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Dashboard**: Vista general con estadísticas clave y alertas de stock.
+- **Gestión de Usuarios**: Registro, login y administración de cuentas.
+- **Catálogo de Productos**: Búsqueda avanzada con filtros por marca, categoría y vehículo.
+- **Módulo de Ventas**: Interfaz para registrar transacciones y gestionar clientes.
+- **Control de Inventario**: Historial de movimientos y ajustes de stock.
+- **Proveedores**: Gestión de contactos y órdenes de compra.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Instalación y Desarrollo
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Requisitos
+- Node.js (versión 18 o superior)
+- pnpm (recomendado) o npm
+
+### Pasos
+1. Instalar dependencias:
+   ```bash
+   pnpm install
+   ```
+2. Iniciar el servidor de desarrollo:
+   ```bash
+   pnpm dev
+   ```
+3. Construir para producción:
+   ```bash
+   pnpm build
+   ```
+
+---
+
+## Estructura de Carpetas
+
+```
+Frontend/
+├── src/
+│   ├── api/          # Cliente Axios configurado
+│   ├── components/   # Componentes reutilizables
+│   ├── context/      # Contextos globales (Auth)
+│   ├── pages/        # Vistas principales de la aplicación
+│   ├── assets/       # Imágenes y recursos estáticos
+│   └── App.tsx       # Configuración de rutas
+├── public/           # Archivos públicos
+└── index.html        # Plantilla principal
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Configuración de la API
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+El frontend se comunica con el backend mediante un cliente Axios configurado en `src/api/client.ts`. Por defecto, intenta conectarse a `http://localhost:8000/api/v1`.
+
+---
+
+## Estilo Visual
+
+Se utiliza **Pico.css** para asegurar un diseño limpio y moderno sin la sobrecarga de frameworks más pesados. La paleta de colores es profesional y está adaptada para largas jornadas de trabajo en entornos administrativos.
