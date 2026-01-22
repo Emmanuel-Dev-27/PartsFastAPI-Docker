@@ -24,6 +24,88 @@ El backend de **PartsFastAPI** es un API REST robusto y escalable diseñado para
 
 ---
 
+## Modelo de Datos (ERD)
+
+A continuación se presenta el diagrama de entidad-relación que describe la estructura de la base de datos y cómo interactúan los diferentes módulos:
+
+```mermaid
+erDiagram
+    USER ||--o{ LOG_ACTIVIDAD : genera
+    USER ||--o{ MOVIMIENTO_INVENTARIO : registra
+    USER ||--o{ VENTA : procesa
+    USER ||--o{ ORDEN_COMPRA : crea
+
+    MARCA ||--o{ PRODUCTO : pertenece
+    CATEGORIA ||--o{ PRODUCTO : pertenece
+    
+    PRODUCTO ||--o{ COMPATIBILIDAD : tiene
+    VEHICULO ||--o{ COMPATIBILIDAD : admite
+    
+    PRODUCTO ||--o| INVENTARIO : tiene
+    PRODUCTO ||--o{ MOVIMIENTO_INVENTARIO : registra
+    PRODUCTO ||--o{ ALERTA_STOCK : genera
+    
+    INVENTARIO ||--o{ MOVIMIENTO_INVENTARIO : contiene
+
+    PROVEEDOR ||--o{ PRODUCTO_PROVEEDOR : suministra
+    PRODUCTO ||--o{ PRODUCTO_PROVEEDOR : es_suministrado_por
+    
+    PROVEEDOR ||--o{ ORDEN_COMPRA : recibe
+    ORDEN_COMPRA ||--o{ DETALLE_ORDEN_COMPRA : contiene
+    PRODUCTO ||--o{ DETALLE_ORDEN_COMPRA : incluido_en
+
+    CLIENTE ||--o{ VENTA : realiza
+    VENTA ||--o{ DETALLE_VENTA : contiene
+    PRODUCTO ||--o{ DETALLE_VENTA : incluido_en
+
+    USER {
+        int id PK
+        string username
+        string email
+        string hashed_password
+        string full_name
+        string role
+        bool disabled
+    }
+
+    PRODUCTO {
+        int id PK
+        string sku
+        string codigo_fabricante
+        string nombre
+        float precio_venta
+        int stock_minimo
+        int id_marca FK
+        int id_categoria FK
+    }
+
+    INVENTARIO {
+        int id PK
+        int id_producto FK
+        int cantidad_actual
+        string ubicacion
+        datetime ultima_actualizacion
+    }
+
+    VENTA {
+        int id PK
+        int id_cliente FK
+        int id_usuario FK
+        datetime fecha
+        float total
+    }
+
+    PROVEEDOR {
+        int id PK
+        string nombre
+        string ruc_nit
+        string email
+        bool activo
+    }
+```
+
+---
+
 ## Instalación y Configuración
 
 ### 1. Entorno Virtual
