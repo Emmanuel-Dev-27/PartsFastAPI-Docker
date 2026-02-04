@@ -41,18 +41,18 @@ export default function Dashboard() {
   const [alertas, setAlertas] = useState<any[]>([]);
   const [showNotifications, setShowNotifications] = useState(false);
 
-  useEffect(() => {
-    if (user?.role === 'ADMIN' || user?.role === 'GERENTE') {
-      fetchAlertas();
-    }
-  }, [user]);
-
   const fetchAlertas = async () => {
     try {
       const resp = await client.get('/reportes/alertas-activas');
       setAlertas(resp.data);
     } catch (e) { console.error(e); }
   };
+
+  useEffect(() => {
+    if (user?.role === 'ADMIN' || user?.role === 'GERENTE') {
+      fetchAlertas();
+    }
+  }, [user]);
 
   const renderContent = () => {
     switch (activeTab) {
@@ -94,8 +94,8 @@ export default function Dashboard() {
         overflowY: 'auto'
       }}>
         <hgroup>
-          <h3>PartsFast</h3>
-          <p>Sistema Admin ({user?.role})</p>
+          <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--pico-primary)' }}>AUTO CARE MARGARITA</h3>
+          <p style={{ fontSize: '0.8rem', opacity: 0.8 }}>Sistema Admin ({user?.role})</p>
         </hgroup>
 
         <nav>
@@ -123,19 +123,6 @@ export default function Dashboard() {
           </ul>
         </nav>
 
-        <footer style={{ marginTop: 'auto', paddingTop: '20px', borderTop: '1px solid var(--pico-muted-border-color)' }}>
-          <div style={{ marginBottom: '10px' }}>
-            <strong>{user?.username || 'Usuario'}</strong>
-          </div>
-          <button
-            className="secondary outline"
-            onClick={logout}
-            style={{ width: '100%', display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'center' }}
-          >
-            <LogOut size={16} />
-            Cerrar Sesión
-          </button>
-        </footer>
       </aside>
 
       {/* Main Content - Ajustado por el sidebar fijo */}
@@ -154,7 +141,50 @@ export default function Dashboard() {
                   activeTab === 'Purchases' ? 'Gestión de Suministros (Compras)' :
                     activeTab === 'Users' ? 'Gestión de Usuarios' : activeTab}</h2>
           <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-            <input type="search" placeholder="Buscar..." style={{ marginBottom: 0 }} />
+            <div style={{ position: 'relative' }}>
+              <button
+                className="outline secondary"
+                onClick={() => {
+                  const el = document.getElementById('user-menu');
+                  if (el) el.style.display = el.style.display === 'block' ? 'none' : 'block';
+                }}
+                style={{
+                  margin: 0,
+                  padding: '5px 15px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  border: 'none',
+                  backgroundColor: 'transparent'
+                }}
+              >
+                <strong>{user?.username || 'Usuario'}</strong>
+                <UserCog size={20} />
+              </button>
+              <div id="user-menu" style={{
+                display: 'none',
+                position: 'absolute',
+                top: '100%',
+                right: 0,
+                width: '200px',
+                backgroundColor: 'var(--pico-background-color)',
+                border: '1px solid var(--pico-muted-border-color)',
+                borderRadius: '8px',
+                boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                zIndex: 1000,
+                padding: '10px'
+              }}>
+                <button
+                  className="secondary outline"
+                  onClick={logout}
+                  style={{ width: '100%', display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'center', margin: 0 }}
+                >
+                  <LogOut size={16} />
+                  Cerrar Sesión
+                </button>
+              </div>
+            </div>
+
             <div style={{ position: 'relative', cursor: 'pointer' }} onClick={() => setShowNotifications(!showNotifications)}>
               <Bell size={24} />
               {alertas.length > 0 && (

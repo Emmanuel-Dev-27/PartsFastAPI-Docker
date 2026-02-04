@@ -46,7 +46,7 @@ const Login = () => {
         <div>
           <hgroup>
             <h1>Inicio de Sesión</h1>
-            <p>Sistema de Gestión de Autopartes</p>
+            <p>AUTO CARE MARGARITA</p>
           </hgroup>
 
           {error && (
