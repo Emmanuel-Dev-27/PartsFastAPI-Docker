@@ -67,9 +67,13 @@ Frontend/
 
 ---
 
-## Configuración de la API
+## Configuración de la API y Docker
 
-El frontend se comunica con el backend mediante un cliente Axios configurado en `src/api/client.ts`. Por defecto, intenta conectarse a `http://localhost:8000/api/v1`.
+### Cliente API
+El frontend se comunica con el backend mediante un cliente Axios configurado en `src/api/client.ts`. 
+
+### Soporte SPA (Docker)
+Para el despliegue en Docker, se incluye un archivo `nginx.conf` que redirige todas las peticiones a `index.html`. Esto es esencial para que **React Router** funcione correctamente y no se produzcan errores 404 al recargar la página.
 
 ---
 

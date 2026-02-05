@@ -1,6 +1,6 @@
-# PartsFastAPI: Backend
+# AUTO CARE MARGARITA: Backend
 
-El backend de **PartsFastAPI** es un API REST robusto y escalable diseñado para gestionar toda la lógica de negocio del sistema de autopartes.
+El backend de **AUTO CARE MARGARITA** es un API REST robusto y escalable diseñado para gestionar toda la lógica de negocio del sistema de autopartes.
 
 ---
 

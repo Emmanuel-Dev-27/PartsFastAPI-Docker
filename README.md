@@ -1,4 +1,4 @@
-# PartsFastAPI: Sistema de Gestión de Autopartes
+# AUTO CARE MARGARITA
 
 Bienvenido a **PartsFastAPI**, una solución integral para el control de inventario, ventas y proveedores diseñada especialmente para el sector de autopartes. Este proyecto combina la potencia de un backend moderno con un frontend ágil para ofrecer una experiencia de gestión profesional y escalable.
 
