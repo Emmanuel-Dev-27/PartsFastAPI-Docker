@@ -1,0 +1,14 @@
+# Ignorar datos de base de datos
+PostgreSQL/
+**/PostgreSQL/
+
+# Ignorar entorno virtual
+.venv/
+__pycache__/
+*.pyc
+
+# Ignorar logs y temporales
+*.log
+.coverage
+htmlcov/
+.pytest_cache/

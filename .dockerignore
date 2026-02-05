@@ -1,0 +1,14 @@
+# Backend
+Backend/PostgreSQL/
+**/PostgreSQL/
+Backend/.venv/
+Backend/__pycache__/
+
+# Frontend
+Frontend/node_modules/
+Frontend/dist/
+
+# Root
+.git/
+.dockerignore
+backend.log
