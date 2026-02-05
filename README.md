@@ -91,6 +91,32 @@ Esto reconstruirá las imágenes necesarias y reiniciará los servicios con el c
 
 ---
 
+## 7. Requerimientos de Producción (Recomendado)
+Para asegurar la estabilidad del sistema en un entorno de uso real:
+- **Docker & Docker Compose**: Versiones actualizadas instaladas.
+- **Memoria RAM**: Al menos 2GB recomendados para el conjunto de contenedores.
+- **Espacio en Disco**: Garantizar al menos 5GB libres para la base de datos y logs.
+- **Seguridad**: Se recomienda cambiar la `SECRET_KEY` en el archivo `docker-compose.yml` para el backend.
+
+### 8. Mantenimiento y Respaldos
+La integridad de tus datos es lo más importante. Sigue estas recomendaciones:
+
+#### Realizar un Respaldo (Backup)
+Hemos incluido un script en el backend para facilitar los backups manuales:
+```bash
+bash ./Backend/scripts/backup_db.sh
+```
+Esto generará un archivo `.sql` en la carpeta `./backups` en la raíz del backend.
+
+#### Monitoreo de Salud
+El sistema Docker ahora monitorea automáticamente si la base de datos está lista. Puedes ver el estado con:
+```bash
+docker compose ps
+```
+El servicio `db` debe mostrar "(healthy)".
+
+---
+
 ## Características Principales
 
 - **Gestión de Inventario**: Control de stock con alertas automáticas.
