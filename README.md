@@ -71,6 +71,11 @@ Para construir las imágenes e iniciar todos los servicios por primera vez:
 docker compose up -d --build
 ```
 
+El sistema estará accesible en:
+- **Frontend**: `http://localhost` (Puerto 80)
+- **Backend API**: `http://localhost:8000/api/v1`
+- **Documentación API**: `http://localhost:8000/docs`
+
 ### 5. Ejecución Posterior
 Si ya has construido las imágenes y solo deseas iniciar el sistema:
 ```bash
