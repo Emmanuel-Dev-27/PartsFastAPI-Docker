@@ -64,19 +64,21 @@ pnpm install  # o npm install
 pnpm dev
 ```
 
-### 4. Ejecución con Docker (Recomendado)
-Para una instalación rápida y aislada que incluye la base de datos, el backend y el frontend:
+### 4. Construcción y Ejecución con Docker (Recomendado)
+Para construir las imágenes e iniciar todos los servicios por primera vez:
 
 ```bash
 docker compose up -d --build
 ```
-El sistema estará accesible en:
-- **Frontend**: `http://localhost` (Puerto 80)
-- **Backend API**: `http://localhost:8000/api/v1`
-- **Documentación API**: `http://localhost:8000/docs`
 
-### 5. Actualización de Cambios en Docker
-Si realizas cambios en el código y deseas verlos reflejados en los contenedores:
+### 5. Ejecución Posterior
+Si ya has construido las imágenes y solo deseas iniciar el sistema:
+```bash
+docker compose up -d
+```
+
+### 6. Actualización de Cambios en Docker
+Si realizas cambios en el código y deseas que se reflejen en los contenedores:
 ```bash
 docker compose up -d --build
 ```
@@ -96,6 +98,6 @@ Esto reconstruirá las imágenes necesarias y reiniciará los servicios con el c
 
 ## Créditos y Licencia
 
-Este proyecto fue desarrollado por **Emmanuel Cedeño** como parte del curso de Análisis y Diseño de Sistemas.
+Este proyecto fue desarrollado como parte del curso de Análisis y Diseño de Sistemas.
 
 - Licencia: MIT
