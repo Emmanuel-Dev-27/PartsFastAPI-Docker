@@ -64,21 +64,21 @@ pnpm install  # o npm install
 pnpm dev
 ```
 
-### 3. Ejecución con Docker (Recomendado)
+### 4. Ejecución con Docker (Recomendado)
 Para una instalación rápida y aislada que incluye la base de datos, el backend y el frontend:
 
 ```bash
-docker-compose up -d --build
+docker compose up -d --build
 ```
 El sistema estará accesible en:
 - **Frontend**: `http://localhost` (Puerto 80)
 - **Backend API**: `http://localhost:8000/api/v1`
 - **Documentación API**: `http://localhost:8000/docs`
 
-### 4. Actualización de Cambios en Docker
+### 5. Actualización de Cambios en Docker
 Si realizas cambios en el código y deseas verlos reflejados en los contenedores:
 ```bash
-docker-compose up -d --build
+docker compose up -d --build
 ```
 Esto reconstruirá las imágenes necesarias y reiniciará los servicios con el código actualizado.
 
