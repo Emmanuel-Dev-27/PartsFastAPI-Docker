@@ -1,13 +1,11 @@
 import random
 from datetime import datetime, timedelta
 from faker import Faker
-from sqlalchemy import create_engine, text
+from app.db.session import engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy import text
 
 # Configuración
-# Cambia 'localhost', 'user', 'password' y 'autopartes' por tus credenciales
-DB_URL = "postgresql://postgres:mncmencr@localhost:55001/autopartes"
-engine = create_engine(DB_URL)
 Session = sessionmaker(bind=engine)
 session = Session()
 fake = Faker(['es_ES']) # Datos en español

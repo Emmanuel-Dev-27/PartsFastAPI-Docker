@@ -127,10 +127,21 @@ Copia el archivo de ejemplo y configura tus credenciales:
 cp .env.example .env
 ```
 
-### 4. Inicialización
-Ejecuta el script para crear la base de datos y el usuario administrador inicial (`admin`/`admin`):
-```bash
 python -m app.initial_data
+```
+
+### 5. Generación de Datos de Prueba (Opcional)
+Si deseas poblar el sistema con datos de prueba (marcas, productos, proveedores, etc.):
+
+#### En Docker (Recomendado)
+```bash
+docker exec -it backend_autopartes python -m app.fake_data
+```
+
+#### Localmente (Sin Docker)
+Asegúrate de tener configurado `DATABASE_URL` en tu archivo `.env` apuntando a tu instancia de PostgreSQL local y ejecuta:
+```bash
+python -m app.fake_data
 ```
 
 ---
