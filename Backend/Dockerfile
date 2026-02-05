@@ -19,8 +19,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copiar el resto del código del backend
 COPY . .
 
+# Asegurar permisos del script de inicio
+RUN chmod +x start.sh
+
 # Exponer el puerto que usará FastAPI
 EXPOSE 8000
 
-# Comando para ejecutar la aplicación
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Comando para lanzar el script de inicio
+CMD ["./start.sh"]

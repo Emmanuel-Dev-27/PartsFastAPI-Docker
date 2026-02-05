@@ -16,6 +16,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - autopartes-net
     restart: always
 
   backend:
@@ -29,7 +31,10 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    networks:
+      - autopartes-net
     restart: always
 
   frontend:
@@ -39,4 +44,10 @@ services:
       - "80:80"
     depends_on:
       - backend
+    networks:
+      - autopartes-net
     restart: always
+
+networks:
+  autopartes-net:
+    driver: bridge

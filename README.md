@@ -53,7 +53,7 @@ source .venv/bin/activate  # .venv\Scripts\activate en Windows
 pip install -r requirements.txt
 cp .env.example .env
 # Configura tus variables en .env
-python -m app.initial_data  # Crea usuario admin/admin
+python -m app.initial_data  # Crea usuario admin/admin (automático en Docker)
 fastapi dev main.py
 ```
 
