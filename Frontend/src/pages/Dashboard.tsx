@@ -30,7 +30,7 @@ export default function Dashboard() {
     ];
 
     if (user?.role === 'ADMIN' || user?.role === 'GERENTE') {
-      items.unshift({ name: 'Statistics', icon: LayoutDashboard });
+      items.unshift({ name: 'Dashboard', icon: LayoutDashboard });
       items.push({ name: 'Purchases', icon: Truck });
       items.push({ name: 'Users', icon: UserCog });
     }
@@ -56,7 +56,7 @@ export default function Dashboard() {
 
   const renderContent = () => {
     switch (activeTab) {
-      case 'Statistics':
+      case 'Dashboard':
         return <Statistics />;
       case 'Inventory':
         return <Inventory />;
@@ -110,7 +110,7 @@ export default function Dashboard() {
                     style={{ width: '100%', display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'flex-start' }}
                   >
                     <Icon size={18} />
-                    {item.name === 'Statistics' ? 'Estadísticas' :
+                    {item.name === 'Dashboard' ? 'Dashboard' :
                       item.name === 'Inventory' ? 'Inventario' :
                         item.name === 'Sales' ? 'Ventas' :
                           item.name === 'Customers' ? 'Clientes' :
@@ -134,7 +134,7 @@ export default function Dashboard() {
         backgroundColor: 'var(--pico-background-color)'
       }}>
         <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '40px' }}>
-          <h2>{activeTab === 'Statistics' ? 'Panel de Estadísticas' :
+          <h2>{activeTab === 'Dashboard' ? 'Dashboard' :
             activeTab === 'Inventory' ? 'Inventario de Productos' :
               activeTab === 'Sales' ? 'Punto de Venta' :
                 activeTab === 'Customers' ? 'Directorio de Clientes' :

@@ -377,7 +377,7 @@ export default function Sales() {
                   left: 0,
                   right: 0,
                   zIndex: 100,
-                  backgroundColor: 'var(--pico-card-background-color)',
+                  backgroundColor: 'var(--pico-card-bg)',
                   border: '1px solid var(--pico-muted-border-color)',
                   boxShadow: 'var(--pico-box-shadow)'
                 }}>

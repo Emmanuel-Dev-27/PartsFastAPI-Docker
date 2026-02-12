@@ -1,3 +1,60 @@
 :root {
   --pico-font-size: 100%;
+
+  /* Light theme variables */
+  --pico-background-color: #f7fafc;
+  --pico-primary: #1f6feb;
+  --pico-primary-background: #1f6feb;
+  --pico-ins-color: #10b981;
+  --pico-secondary: #6b7280;
+  --pico-secondary-background: #64748b;
+  --pico-muted-color: #4b5563;
+  --pico-muted-border-color: #e6e9ef;
+  --pico-del-color: #ef4444;
+  --pico-border-radius: 8px;
+  --pico-box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  /* Card / surface colors */
+  --pico-card-bg: #ffffff;
+  --pico-card-text: #0b1220;
+  --pico-heading-color: #0b1220;
+  --pico-on-accent: #ffffff;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background-color: var(--pico-background-color);
+  color: var(--pico-card-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Small utility to ensure buttons have minimal baseline style */
+button { cursor: pointer; }
+
+/* Headings should be darker on light theme */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--pico-heading-color);
+}
+
+/* Inputs, selects and textareas: ensure good contrast */
+input, select, textarea {
+  background: var(--pico-card-bg);
+  color: var(--pico-card-text);
+  border: 1px solid var(--pico-muted-border-color);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+/* Small badge-like pips default */
+.pips {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
 }

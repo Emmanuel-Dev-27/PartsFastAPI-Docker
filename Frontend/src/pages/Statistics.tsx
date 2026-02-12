@@ -216,7 +216,7 @@ export default function Statistics() {
                 <small style={{ color: 'var(--pico-muted-color)' }}>Más Vendido (Cantidad)</small>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '5px' }}>
                   <strong>{destacados?.mas_vendido?.nombre || 'N/A'}</strong>
-                  <span className="pips" style={{ backgroundColor: 'var(--pico-primary-background)', color: 'white' }}>
+                  <span className="pips" style={{ backgroundColor: 'var(--pico-primary)', color: 'var(--pico-on-accent)' }}>
                     {destacados?.mas_vendido?.valor || 0} u.
                   </span>
                 </div>
@@ -234,11 +234,11 @@ export default function Statistics() {
             </div>
           </article>
 
-          <article style={{ margin: 0, backgroundColor: 'var(--pico-primary-background)', color: 'white' }}>
+          <article style={{ margin: 0, backgroundColor: 'var(--pico-card-bg)', color: 'var(--pico-card-text)', border: '1px solid var(--pico-muted-border-color)', borderRadius: '8px', padding: '1rem' }}>
             <div style={{ textAlign: 'center' }}>
               <Package size={32} style={{ marginBottom: '10px' }} />
               <p style={{ marginBottom: '5px' }}>Stock Valorizado</p>
-              <h3 style={{ color: 'white', margin: 0 }}>$128,450</h3>
+              <h3 style={{ color: 'var(--pico-card-text)', margin: 0 }}>$128,450</h3>
               <small style={{ opacity: 0.8 }}>Total en almacén</small>
             </div>
           </article>
