@@ -136,7 +136,7 @@ export default function CustomerDetailsModal({ isOpen, onClose, customer }: Cust
                 </tr>
               </thead>
               <tbody>
-                {selectedSale.detalles.map((d, i) => (
+                {selectedSale.detalles?.map((d, i) => (
                   <tr key={i}>
                     <td>{d.producto?.nombre}</td>
                     <td>{d.cantidad}</td>
@@ -144,6 +144,11 @@ export default function CustomerDetailsModal({ isOpen, onClose, customer }: Cust
                     <td>${d.subtotal.toLocaleString()}</td>
                   </tr>
                 ))}
+                {(!selectedSale.detalles || selectedSale.detalles.length === 0) && (
+                  <tr>
+                    <td colSpan={4} style={{ textAlign: 'center' }}>No hay detalles disponibles para esta venta</td>
+                  </tr>
+                )}
               </tbody>
               <tfoot>
                 <tr>

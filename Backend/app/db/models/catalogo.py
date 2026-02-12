@@ -91,3 +91,10 @@ class ProductoUpdate(SQLModel):
     stock_minimo: Optional[int] = None
     id_marca: Optional[int] = None
     id_categoria: Optional[int] = None
+
+
+class ProductoRead(SQLModel):
+    id: int
+    sku: str
+    nombre: str
+    precio_venta: float

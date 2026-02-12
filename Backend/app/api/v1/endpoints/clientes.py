@@ -52,7 +52,9 @@ async def actualizar_cliente(
     return crud_cliente.update_cliente(session, id_cliente, cliente_data)
 
 
-@router.get("/{id_cliente}/historial")
+from app.db.models.venta import VentaRead, VentaReadWithDetails
+
+@router.get("/{id_cliente}/historial", response_model=List[VentaReadWithDetails])
 async def obtener_historial_cliente(
     id_cliente: int,
     session: Session = Depends(get_session)

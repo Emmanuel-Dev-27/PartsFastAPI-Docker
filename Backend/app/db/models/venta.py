@@ -50,3 +50,18 @@ class VentaRead(SQLModel):
     total: float
     id_cliente: Optional[int]
     id_usuario: int
+
+class DetalleVentaRead(SQLModel):
+    id: int
+    cantidad: int
+    precio_unitario: float
+    subtotal: float
+    producto: Optional["ProductoRead"] = None
+
+class VentaReadWithDetails(VentaRead):
+    detalles: List[DetalleVentaRead] = []
+
+# Needed for circular imports if using ProductoRead inside DetalleVentaRead
+from app.db.models.catalogo import ProductoRead
+DetalleVentaRead.update_forward_refs()
+VentaReadWithDetails.update_forward_refs()

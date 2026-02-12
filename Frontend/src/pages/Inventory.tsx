@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import client from '../api/client';
 import EditProductModal from '../components/EditProductModal';
+import ProductDetailsModal from '../components/ProductDetailsModal';
+import { Package } from 'lucide-react';
 
 interface Product {
   id: number;
@@ -21,6 +23,7 @@ export default function Inventory() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [selectedProductDetails, setSelectedProductDetails] = useState<Product | null>(null);
   const [brands, setBrands] = useState<{ id: number; nombre: string }[]>([]);
   const [categories, setCategories] = useState<{ id: number; nombre: string }[]>([]);
   const [selectedBrand, setSelectedBrand] = useState<number | ''>('');
@@ -106,6 +109,7 @@ export default function Inventory() {
     <article>
       <header style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <Package size={20} color="var(--pico-muted-color)" />
           <select
             value={selectedBrand}
             onChange={(e) => setSelectedBrand(e.target.value ? Number(e.target.value) : '')}
@@ -142,6 +146,7 @@ export default function Inventory() {
                 <tr>
                   <th scope="col">SKU</th>
                   <th scope="col">Producto</th>
+                  <th scope="col">Marca</th>
                   <th scope="col">Categoría</th>
                   <th scope="col">Stock</th>
                   <th scope="col">Precio</th>
@@ -152,7 +157,16 @@ export default function Inventory() {
                 {products.map(product => (
                   <tr key={product.id}>
                     <td><strong>{product.sku}</strong></td>
-                    <td>{product.nombre}</td>
+                    <td>
+                      <a
+                        href="#"
+                        onClick={(e) => { e.preventDefault(); setSelectedProductDetails(product); }}
+                        style={{ textDecoration: 'none', color: 'inherit', fontWeight: 500 }}
+                      >
+                        {product.nombre}
+                      </a>
+                    </td>
+                    <td>{product.marca?.nombre || 'N/A'}</td>
                     <td>{product.categoria?.nombre || 'General'}</td>
                     <td>
                       <span style={{
@@ -208,6 +222,11 @@ export default function Inventory() {
       {products.length === 0 && !loading && (
         <p style={{ textAlign: 'center', padding: '2rem' }}>No se encontraron productos coincidentes.</p>
       )}
+      <ProductDetailsModal
+        isOpen={!!selectedProductDetails}
+        onClose={() => setSelectedProductDetails(null)}
+        product={selectedProductDetails}
+      />
       <EditProductModal
         isOpen={!!editingProduct}
         onClose={() => setEditingProduct(null)}

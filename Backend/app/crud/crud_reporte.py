@@ -3,7 +3,7 @@ from typing import List, Dict, Any
 from sqlmodel import Session, select, func, desc
 from app.db.models.venta import Venta, DetalleVenta
 from app.db.models.catalogo import Producto
-from app.db.models.inventario import MovimientoInventario, TipoMovimiento, Inventario
+from app.db.models.inventario import MovimientoInventario, TipoMovimiento, Inventario, AlertaStock, EstadoAlerta
 from app.db.models.cliente import Cliente
 from app.db.models.proveedor import ProductoProveedor, Proveedor, OrdenCompra, DetalleOrdenCompra
 
