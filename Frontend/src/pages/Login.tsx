@@ -50,7 +50,7 @@ const Login = () => {
           </hgroup>
 
           {error && (
-            <div style={{ backgroundColor: '#e53935', color: 'white', padding: '10px', borderRadius: '4px', marginBottom: '20px' }}>
+            <div style={{ backgroundColor: 'var(--pico-del-color)', color: 'white', padding: '10px', borderRadius: '4px', marginBottom: '20px' }}>
               {error}
             </div>
           )}

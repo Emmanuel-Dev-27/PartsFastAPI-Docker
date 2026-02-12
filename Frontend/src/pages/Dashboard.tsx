@@ -91,11 +91,12 @@ export default function Dashboard() {
         top: 0,
         bottom: 0,
         height: '100vh',
-        overflowY: 'auto'
+        overflowY: 'auto',
+        backgroundColor: 'var(--pico-sidebar-bg)'
       }}>
         <hgroup>
           <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--pico-primary)' }}>AUTO CARE MARGARITA</h3>
-          <p style={{ fontSize: '0.8rem', opacity: 0.8 }}>Sistema Admin ({user?.role})</p>
+          <p style={{ fontSize: '0.8rem', color: 'var(--pico-muted-color)' }}>Sistema Admin ({user?.role})</p>
         </hgroup>
 
         <nav>
@@ -167,10 +168,10 @@ export default function Dashboard() {
                 top: '100%',
                 right: 0,
                 width: '200px',
-                backgroundColor: 'var(--pico-background-color)',
+                backgroundColor: 'var(--pico-card-bg)',
                 border: '1px solid var(--pico-muted-border-color)',
                 borderRadius: '8px',
-                boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                boxShadow: 'var(--pico-box-shadow)',
                 zIndex: 1000,
                 padding: '10px'
               }}>
@@ -213,16 +214,16 @@ export default function Dashboard() {
                   top: '100%',
                   right: 0,
                   width: '300px',
-                  backgroundColor: 'var(--pico-background-color)',
+                  backgroundColor: 'var(--pico-card-bg)',
                   border: '1px solid var(--pico-muted-border-color)',
                   borderRadius: '8px',
-                  boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                  boxShadow: 'var(--pico-box-shadow)',
                   zIndex: 1000,
                   padding: '10px'
                 }}>
-                  <h6 style={{ margin: '0 0 10px 0', fontSize: '0.9rem' }}>Alertas de Stock Bajo</h6>
+                  <h6 style={{ margin: '0 0 10px 0', fontSize: '0.9rem', color: 'var(--pico-heading-color)' }}>Alertas de Stock Bajo</h6>
                   {alertas.length === 0 ? (
-                    <p style={{ fontSize: '0.8rem', margin: 0, opacity: 0.7 }}>No hay alertas activas</p>
+                    <p style={{ fontSize: '0.8rem', margin: 0, color: 'var(--pico-muted-color)' }}>No hay alertas activas</p>
                   ) : (
                     <ul style={{ padding: 0, margin: 0, listStyle: 'none' }}>
                       {alertas.slice(0, 5).map((a, i) => (
@@ -232,10 +233,10 @@ export default function Dashboard() {
                           fontSize: '0.8rem'
                         }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <strong>{a.producto}</strong>
-                            <span style={{ color: 'var(--pico-del-color)' }}>{a.cantidad_actual} u.</span>
+                            <strong style={{ color: 'var(--pico-card-text)' }}>{a.producto}</strong>
+                            <span style={{ color: 'var(--pico-del-color)', fontWeight: 'bold' }}>{a.cantidad_actual} u.</span>
                           </div>
-                          <small style={{ opacity: 0.6 }}>Mínimo: {a.stock_minimo}</small>
+                          <small style={{ color: 'var(--pico-muted-color)' }}>Mínimo: {a.stock_minimo}</small>
                         </li>
                       ))}
                     </ul>

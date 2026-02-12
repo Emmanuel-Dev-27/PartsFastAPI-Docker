@@ -88,7 +88,7 @@ export default function Customers() {
                 <tr key={customer.id}>
                   <td>
                     <div style={{ fontWeight: 'bold' }}>{customer.nombre}</div>
-                    <div style={{ fontSize: '0.8rem', opacity: 0.7 }}>ID: #{customer.id}</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--pico-muted-color)' }}>ID: #{customer.id}</div>
                   </td>
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.9rem' }}>

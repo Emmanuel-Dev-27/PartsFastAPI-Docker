@@ -1,23 +1,27 @@
 :root {
   --pico-font-size: 100%;
 
-  /* Light theme variables */
-  --pico-background-color: #f7fafc;
-  --pico-primary: #1f6feb;
-  --pico-primary-background: #1f6feb;
-  --pico-ins-color: #10b981;
-  --pico-secondary: #6b7280;
-  --pico-secondary-background: #64748b;
-  --pico-muted-color: #4b5563;
-  --pico-muted-border-color: #e6e9ef;
-  --pico-del-color: #ef4444;
+  /* Light theme variables - Refined for better contrast */
+  --pico-background-color: #f8fafc;
+  --pico-primary: #1e40af; /* Slightly darker blue */
+  --pico-primary-background: #1e40af;
+  --pico-ins-color: #059669;
+  --pico-secondary: #475569; /* Darker slate */
+  --pico-secondary-background: #475569;
+  --pico-muted-color: #64748b; /* Stronger contrast for muted text */
+  --pico-muted-border-color: #e2e8f0;
+  --pico-del-color: #dc2626;
   --pico-border-radius: 8px;
-  --pico-box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  --pico-box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  
   /* Card / surface colors */
   --pico-card-bg: #ffffff;
-  --pico-card-text: #0b1220;
-  --pico-heading-color: #0b1220;
+  --pico-card-text: #0f172a;
+  --pico-heading-color: #0f172a;
   --pico-on-accent: #ffffff;
+
+  /* Custom layout variables */
+  --pico-sidebar-bg: #ffffff;
 }
 
 html, body, #root {

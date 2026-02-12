@@ -108,7 +108,7 @@ export default function Statistics() {
                   <Icon size={24} />
                 </div>
               </div>
-              <footer style={{ fontSize: '0.8rem', opacity: 0.7 }}>
+              <footer style={{ fontSize: '0.8rem', color: 'var(--pico-muted-color)' }}>
                 {card.footer}
               </footer>
             </article>
@@ -239,7 +239,7 @@ export default function Statistics() {
               <Package size={32} style={{ marginBottom: '10px' }} />
               <p style={{ marginBottom: '5px' }}>Stock Valorizado</p>
               <h3 style={{ color: 'var(--pico-card-text)', margin: 0 }}>$128,450</h3>
-              <small style={{ opacity: 0.8 }}>Total en almacén</small>
+              <small style={{ color: 'var(--pico-muted-color)' }}>Total en almacén</small>
             </div>
           </article>
         </div>
