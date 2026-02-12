@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import client from '../api/client';
 import EditProductModal from '../components/EditProductModal';
 import ProductDetailsModal from '../components/ProductDetailsModal';
-import { Package } from 'lucide-react';
+import { Package, Image as ImageIcon } from 'lucide-react';
 
 interface Product {
   id: number;
@@ -15,7 +15,9 @@ interface Product {
   precio_venta: number;
   stock_minimo: number;
   codigo_fabricante: string;
-  stock_actual: number; // Nueva propiedad
+  stock_actual: number;
+  imagen_url?: string;
+  descripcion?: string;
 }
 
 export default function Inventory() {
@@ -144,6 +146,7 @@ export default function Inventory() {
             <table className="striped">
               <thead>
                 <tr>
+                  <th scope="col">Imagen</th>
                   <th scope="col">SKU</th>
                   <th scope="col">Producto</th>
                   <th scope="col">Marca</th>
@@ -156,6 +159,19 @@ export default function Inventory() {
               <tbody>
                 {products.map(product => (
                   <tr key={product.id}>
+                    <td>
+                      <div style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--pico-card-background-color)', borderRadius: '4px', overflow: 'hidden' }}>
+                        {product.imagen_url ? (
+                          <img
+                            src={product.imagen_url.startsWith('http') ? product.imagen_url : `${import.meta.env.VITE_API_BASE_URL || ''}${product.imagen_url}`}
+                            alt={product.nombre}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          />
+                        ) : (
+                          <ImageIcon size={20} color="var(--pico-muted-color)" />
+                        )}
+                      </div>
+                    </td>
                     <td><strong>{product.sku}</strong></td>
                     <td>
                       <a

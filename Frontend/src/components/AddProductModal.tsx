@@ -12,6 +12,8 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: AddProdu
     sku: '',
     codigo_fabricante: '',
     nombre: '',
+    descripcion: '',
+    imagen_url: '',
     es_universal: false,
     precio_venta: 0,
     stock_minimo: 5,
@@ -22,6 +24,8 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: AddProdu
   const [marcas, setMarcas] = useState<any[]>([]);
   const [categorias, setCategorias] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -40,16 +44,41 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: AddProdu
     } catch (e) { console.error(e); }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.id_marca || !formData.id_categoria) {
-      alert('Debe seleccionar Marca y Categoría');
-      return;
+  const capitalize = (str: string) => {
+    return str.replace(/\b\w/g, l => l.toUpperCase());
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      if (file.size > 2 * 1024 * 1024) {
+        alert("La imagen no debe exceder los 2MB");
+        e.target.value = '';
+        return;
+      }
+      setImageFile(file);
     }
+  };
+
+  const handleFinalSubmit = async () => {
     setLoading(true);
     try {
+      let finalImageUrl = formData.imagen_url;
+
+      // 1. Subir imagen si existe
+      if (imageFile) {
+        const imageFormData = new FormData();
+        imageFormData.append('file', imageFile);
+        const uploadResp = await client.post('/productos/upload-image', imageFormData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        finalImageUrl = uploadResp.data.url;
+      }
+
+      // 2. Crear producto
       const resp = await client.post('/productos/', {
         ...formData,
+        imagen_url: finalImageUrl,
         id_marca: Number(formData.id_marca),
         id_categoria: Number(formData.id_categoria),
         precio_venta: Number(formData.precio_venta),
@@ -62,7 +91,17 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: AddProdu
       alert('Error al crear producto. Verifique que el SKU sea único.');
     } finally {
       setLoading(false);
+      setShowConfirm(false);
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.id_marca || !formData.id_categoria) {
+      alert('Debe seleccionar Marca y Categoría');
+      return;
+    }
+    setShowConfirm(true);
   };
 
   if (!isOpen) return null;
@@ -86,9 +125,30 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: AddProdu
             </label>
           </div>
 
+          <div className="grid">
+            <label>
+              Nombre del Producto
+              <input
+                type="text"
+                required
+                value={formData.nombre}
+                onChange={e => setFormData({ ...formData, nombre: capitalize(e.target.value) })}
+              />
+            </label>
+            <label>
+              Imagen del Producto
+              <input type="file" accept="image/*" onChange={handleImageChange} />
+            </label>
+          </div>
+
           <label>
-            Nombre del Producto
-            <input type="text" required value={formData.nombre} onChange={e => setFormData({ ...formData, nombre: e.target.value })} />
+            Descripción
+            <textarea
+              rows={3}
+              placeholder="Detalles adicionales del repuesto..."
+              value={formData.descripcion}
+              onChange={e => setFormData({ ...formData, descripcion: e.target.value })}
+            />
           </label>
 
           <div className="grid">
@@ -106,7 +166,7 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: AddProdu
                     const name = prompt("Nombre de la nueva marca:");
                     if (name) {
                       try {
-                        const resp = await client.post('/productos/marcas', { nombre: name });
+                        const resp = await client.post('/productos/marcas', { nombre: capitalize(name) });
                         setMarcas([...marcas, resp.data]);
                         setFormData({ ...formData, id_marca: String(resp.data.id) });
                       } catch (e) { alert('Error al crear marca'); }
@@ -167,6 +227,25 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: AddProdu
           </footer>
         </form>
       </article>
+
+      {/* Modal de Confirmación */}
+      <dialog open={showConfirm}>
+        <article>
+          <header>
+            <strong>Confirmar Registro</strong>
+          </header>
+          <p>¿Está seguro de catalogar el siguiente producto?</p>
+          <ul>
+            <li><strong>SKU:</strong> {formData.sku}</li>
+            <li><strong>Nombre:</strong> {formData.nombre}</li>
+            <li><strong>Precio:</strong> ${formData.precio_venta}</li>
+          </ul>
+          <footer>
+            <button className="secondary" onClick={() => setShowConfirm(false)} disabled={loading}>Corregir</button>
+            <button onClick={handleFinalSubmit} aria-busy={loading}>Confirmar y Guardar</button>
+          </footer>
+        </article>
+      </dialog>
     </dialog>
   );
 }

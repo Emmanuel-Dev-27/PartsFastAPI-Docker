@@ -50,6 +50,8 @@ class Producto(SQLModel, table=True):
     sku: str = Field(unique=True, index=True)
     codigo_fabricante: str
     nombre: str
+    descripcion: Optional[str] = Field(default=None, max_length=1000)
+    imagen_url: Optional[str] = Field(default=None, max_length=500)
     es_universal: bool = Field(default=False)
     precio_venta: float
     stock_minimo: int = Field(default=5)
@@ -75,6 +77,8 @@ class ProductoCreate(SQLModel):
     sku: str
     codigo_fabricante: str
     nombre: str
+    descripcion: Optional[str] = None
+    imagen_url: Optional[str] = None
     es_universal: bool = False
     precio_venta: float
     stock_minimo: int = 5
@@ -86,6 +90,8 @@ class ProductoUpdate(SQLModel):
     sku: Optional[str] = None
     codigo_fabricante: Optional[str] = None
     nombre: Optional[str] = None
+    descripcion: Optional[str] = None
+    imagen_url: Optional[str] = None
     es_universal: Optional[bool] = None
     precio_venta: Optional[float] = None
     stock_minimo: Optional[int] = None
@@ -97,4 +103,6 @@ class ProductoRead(SQLModel):
     id: int
     sku: str
     nombre: str
+    descripcion: Optional[str] = None
+    imagen_url: Optional[str] = None
     precio_venta: float

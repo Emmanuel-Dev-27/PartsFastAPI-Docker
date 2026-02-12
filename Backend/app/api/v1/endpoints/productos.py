@@ -1,5 +1,8 @@
+import os
+import uuid
+import shutil
 from typing import Optional, List, Dict, Any
-from fastapi import APIRouter, Depends, Query, HTTPException
+from fastapi import APIRouter, Depends, Query, HTTPException, File, UploadFile
 from sqlmodel import Session
 
 from app.db.session import get_session
@@ -11,6 +14,37 @@ from app.auth.security import RoleChecker
 from app.db.models.auth import User, UserRole
 
 router = APIRouter(prefix="/productos", tags=["productos"])
+
+UPLOAD_DIR = "static/uploads"
+
+@router.post("/upload-image")
+async def upload_image(
+    file: UploadFile = File(...),
+    current_user: User = Depends(RoleChecker([UserRole.ADMIN, UserRole.GERENTE]))
+):
+    """Sube una imagen de producto (máx 2MB)"""
+    # 1. Validar tamaño (2MB = 2 * 1024 * 1024 bytes)
+    file_size = 0
+    file.file.seek(0, os.SEEK_END)
+    file_size = file.file.tell()
+    file.file.seek(0)
+    
+    if file_size > 2 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="El archivo no debe exceder los 2MB")
+
+    # 2. Validar extensión
+    ext = os.path.splitext(file.filename)[1].lower()
+    if ext not in [".jpg", ".jpeg", ".png", ".webp"]:
+        raise HTTPException(status_code=400, detail="Formato de imagen no soportado (jpg, png, webp)")
+
+    # 3. Guardar con nombre único
+    filename = f"{uuid.uuid4()}{ext}"
+    file_path = os.path.join(UPLOAD_DIR, filename)
+    
+    with open(file_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+
+    return {"url": f"/static/uploads/{filename}"}
 
 
 @router.get("/")

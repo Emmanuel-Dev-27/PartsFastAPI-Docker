@@ -1,8 +1,10 @@
 import logging
 import time
+import os
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.db.session import init_db
@@ -70,7 +72,10 @@ async def general_exception_handler(request: Request, exc: Exception):
 @app.on_event("startup")
 def on_startup():
     init_db()
+    # Asegurar que el directorio de uploads existe
+    os.makedirs("static/uploads", exist_ok=True)
 
+app.mount("/static", StaticFiles(directory="static"), name="static")
 app.include_router(api_router)
 
 @app.get("/")

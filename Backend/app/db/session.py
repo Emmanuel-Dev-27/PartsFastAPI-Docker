@@ -58,6 +58,25 @@ def create_db_if_not_exists():
         # Continue and let SQLAlchemy fail if it must
 
 
+def apply_manual_migrations(engine):
+    """Añade manualmente columnas si no existen usando inspección de SQLAlchemy"""
+    from sqlalchemy import inspect, text
+    
+    inspector = inspect(engine)
+    if 'producto' not in inspector.get_table_names():
+        return
+
+    columns = [c['name'] for c in inspector.get_columns('producto')]
+    
+    with engine.begin() as conn:
+        if 'descripcion' not in columns:
+            logger.info("Añadiendo columna 'descripcion' a tabla 'producto'...")
+            conn.execute(text("ALTER TABLE producto ADD COLUMN descripcion VARCHAR(1000)"))
+        
+        if 'imagen_url' not in columns:
+            logger.info("Añadiendo columna 'imagen_url' a tabla 'producto'...")
+            conn.execute(text("ALTER TABLE producto ADD COLUMN imagen_url VARCHAR(500)"))
+
 def init_db():
     # Ensure DB exists before creating tables
     create_db_if_not_exists()
@@ -65,6 +84,12 @@ def init_db():
     # Import models before creating tables
     import app.db.models.catalogo  # noqa: F401
     import app.db.models.auth  # noqa: F401
+    
+    # Aplicar parches manuales a tablas existentes
+    try:
+        apply_manual_migrations(engine)
+    except Exception as e:
+        logger.error(f"Error en migración manual: {e}")
     
     SQLModel.metadata.create_all(engine)
 
