@@ -229,7 +229,6 @@ export default function Sales() {
       {/* Left Column: POS Interface */}
       <div>
         <hgroup>
-          <h3>Punto de Venta</h3>
           <p>Agrega productos al carrito para iniciar una venta</p>
         </hgroup>
 

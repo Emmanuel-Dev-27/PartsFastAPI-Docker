@@ -51,7 +51,6 @@ export default function Customers() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <div>
           <hgroup>
-            <h3>Directorio de Clientes</h3>
             <p>Gestiona la información y fidelidad de tus clientes</p>
           </hgroup>
         </div>

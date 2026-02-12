@@ -105,8 +105,7 @@ export default function UserManagement() {
 
   return (
     <div className="user-management">
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h3>Gestión de Usuarios</h3>
+      <header style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginBottom: '20px' }}>
         <button onClick={handleAddClick} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           <UserPlus size={18} />
           Nuevo Usuario

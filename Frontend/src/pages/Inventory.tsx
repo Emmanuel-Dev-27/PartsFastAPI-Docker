@@ -21,6 +21,10 @@ export default function Inventory() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [brands, setBrands] = useState<{ id: number; nombre: string }[]>([]);
+  const [categories, setCategories] = useState<{ id: number; nombre: string }[]>([]);
+  const [selectedBrand, setSelectedBrand] = useState<number | ''>('');
+  const [selectedCategory, setSelectedCategory] = useState<number | ''>('');
 
   // Estados de paginación
   const [offset, setOffset] = useState(0);
@@ -28,20 +32,42 @@ export default function Inventory() {
   const limit = 20;
 
   useEffect(() => {
+    fetchFilters();
+  }, []);
+
+  const fetchFilters = async () => {
+    try {
+      const [brandsRes, categoriesRes] = await Promise.all([
+        client.get('/productos/marcas'),
+        client.get('/productos/categorias')
+      ]);
+      setBrands(brandsRes.data);
+      setCategories(categoriesRes.data);
+    } catch (e) { console.error('Error fetching filters:', e); }
+  };
+
+  useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
-      loadProducts(0, searchTerm);
+      loadProducts(0, searchTerm, selectedBrand, selectedCategory);
       setOffset(0);
     }, 500);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm]);
+  }, [searchTerm, selectedBrand, selectedCategory]);
 
-  const loadProducts = async (currentOffset: number = offset, query: string = searchTerm) => {
+  const loadProducts = async (
+    currentOffset: number = offset,
+    query: string = searchTerm,
+    brandId: number | '' = selectedBrand,
+    catId: number | '' = selectedCategory
+  ) => {
     setLoading(true);
     try {
       const response = await client.get('/productos/', {
         params: {
           q: query,
+          id_marca: brandId || undefined,
+          id_categoria: catId || undefined,
           offset: currentOffset,
           limit: limit
         }
@@ -78,13 +104,28 @@ export default function Inventory() {
 
   return (
     <article>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3>Inventario de Productos</h3>
+      <header style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <select
+            value={selectedBrand}
+            onChange={(e) => setSelectedBrand(e.target.value ? Number(e.target.value) : '')}
+            style={{ marginBottom: 0, width: '180px' }}
+          >
+            <option value="">Todas las Marcas</option>
+            {brands.map(b => <option key={b.id} value={b.id}>{b.nombre}</option>)}
+          </select>
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value ? Number(e.target.value) : '')}
+            style={{ marginBottom: 0, width: '180px' }}
+          >
+            <option value="">Todas las Categorías</option>
+            {categories.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+          </select>
           <input
             type="search"
             placeholder="Buscar productos..."
-            style={{ marginBottom: 0, width: '300px' }}
+            style={{ marginBottom: 0, width: '250px' }}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />

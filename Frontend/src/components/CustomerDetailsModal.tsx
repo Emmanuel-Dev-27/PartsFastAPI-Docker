@@ -36,10 +36,12 @@ interface CustomerDetailsModalProps {
 export default function CustomerDetailsModal({ isOpen, onClose, customer }: CustomerDetailsModalProps) {
   const [history, setHistory] = useState<Sale[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedSale, setSelectedSale] = useState<Sale | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       fetchHistory();
+      setSelectedSale(null); // Reset when reopening
     }
   }, [isOpen, customer.id]);
 
@@ -114,47 +116,92 @@ export default function CustomerDetailsModal({ isOpen, onClose, customer }: Cust
           </div>
         </div>
 
-        <div>
-          <h5>Historial de Ventas</h5>
-          {loading ? (
-            <div aria-busy="true">Cargando historial...</div>
-          ) : (
-            <figure style={{ maxHeight: '300px', overflowY: 'auto' }}>
-              <table className="striped">
-                <thead>
-                  <tr>
-                    <th>Fecha</th>
-                    <th>ID Venta</th>
-                    <th>Total</th>
-                    <th>Acciones</th>
+        {selectedSale ? (
+          <div style={{ padding: '20px', border: '1px solid var(--pico-muted-border-color)', borderRadius: '8px', backgroundColor: 'var(--pico-background-color)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+              <h5 style={{ margin: 0 }}>Detalle de Venta #{selectedSale.id}</h5>
+              <button className="outline" onClick={() => setSelectedSale(null)} style={{ padding: '2px 10px', fontSize: '0.8rem', marginBottom: 0 }}>Cerrar Ticket</button>
+            </div>
+            <div style={{ marginBottom: '15px', fontSize: '0.9rem' }}>
+              <strong>Fecha:</strong> {new Date(selectedSale.fecha).toLocaleString()}<br />
+              <strong>Cliente:</strong> {customer.nombre}
+            </div>
+            <table className="striped">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Cant.</th>
+                  <th>Precio</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {selectedSale.detalles.map((d, i) => (
+                  <tr key={i}>
+                    <td>{d.producto?.nombre}</td>
+                    <td>{d.cantidad}</td>
+                    <td>${d.precio_unitario.toLocaleString()}</td>
+                    <td>${d.subtotal.toLocaleString()}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {history.map(sale => (
-                    <tr key={sale.id}>
-                      <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                          <Calendar size={14} />
-                          {new Date(sale.fecha).toLocaleDateString()}
-                        </div>
-                      </td>
-                      <td>#{sale.id}</td>
-                      <td>${sale.total.toLocaleString()}</td>
-                      <td>
-                        <button className="outline" style={{ padding: '0.2rem 0.5rem', fontSize: '0.8rem' }}>Ver Ticket</button>
-                      </td>
-                    </tr>
-                  ))}
-                  {history.length === 0 && (
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th colSpan={3} style={{ textAlign: 'right' }}>Total:</th>
+                  <th>${selectedSale.total.toLocaleString()}</th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        ) : (
+          <div>
+            <h5>Historial de Ventas</h5>
+            {loading ? (
+              <div aria-busy="true">Cargando historial...</div>
+            ) : (
+              <figure style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                <table className="striped">
+                  <thead>
                     <tr>
-                      <td colSpan={4} style={{ textAlign: 'center' }}>No hay ventas registradas</td>
+                      <th>Fecha</th>
+                      <th>ID Venta</th>
+                      <th>Total</th>
+                      <th>Acciones</th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
-            </figure>
-          )}
-        </div>
+                  </thead>
+                  <tbody>
+                    {history.map(sale => (
+                      <tr key={sale.id}>
+                        <td>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                            <Calendar size={14} />
+                            {new Date(sale.fecha).toLocaleDateString()}
+                          </div>
+                        </td>
+                        <td>#{sale.id}</td>
+                        <td>${sale.total.toLocaleString()}</td>
+                        <td>
+                          <button
+                            className="outline"
+                            onClick={() => setSelectedSale(sale)}
+                            style={{ padding: '0.2rem 0.5rem', fontSize: '0.8rem' }}
+                          >
+                            Ver Ticket
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                    {history.length === 0 && (
+                      <tr>
+                        <td colSpan={4} style={{ textAlign: 'center' }}>No hay ventas registradas</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </figure>
+            )}
+          </div>
+        )}
 
         <footer>
           <button className="secondary" onClick={onClose}>Cerrar</button>

@@ -158,7 +158,6 @@ export default function Purchases() {
     <div className="grid" style={{ gridTemplateColumns: '1fr 400px', gap: '2rem' }}>
       <div>
         <hgroup>
-          <h3>Gestión de Suministros</h3>
           <p>Registra entradas de mercadería y ajusta precios de venta</p>
         </hgroup>
 
