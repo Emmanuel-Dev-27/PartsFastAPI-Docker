@@ -55,16 +55,5 @@ El código está organizado de forma modular para facilitar la escalabilidad y e
    ```bash
    pnpm build
    ```
-
----
-
-## 💡 Observación Técnica
-La comunicación con el backend se realiza a través de `src/api/client.ts`. 
-
-> [!TIP]
-> **Mejor Práctica**: Asegúrate siempre de que la URL de la API se gestione mediante variables de entorno (ej. `import.meta.env.VITE_API_URL`). Esto permite una orquestación flexible entre entornos (desarrollo, staging, producción) sin modificar el código fuente.
-
----
-
 ## Estilo Visual
 Se utiliza **Pico.css** para asegurar un diseño limpio y moderno sin la sobrecarga de frameworks más pesados. La interfaz está optimizada para la productividad administrativa, ofreciendo una experiencia profesional y ágil.
