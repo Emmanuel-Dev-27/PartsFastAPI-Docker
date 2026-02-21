@@ -1,82 +1,70 @@
-# PartsFastAPI: Frontend
+# 💻 PartsFastAPI: Client Interface (React + TypeScript)
 
-La interfaz de usuario de **PartsFastAPI** está diseñada para ser rápida, responsiva y fácil de usar, permitiendo a los empleados gestionar el inventario y las ventas de manera eficiente.
-
----
-
-## Tecnologías Utilizadas
-
-- **React 19**: Biblioteca principal para la construcción de interfaces.
-- **TypeScript**: Para un desarrollo seguro y robusto.
-- **Vite**: Herramienta de construcción y servidor de desarrollo ultrarrápido.
-- **Pico.css**: Framework CSS minimalista y basado en clases semánticas.
-- **Lucide React**: Set de iconos elegantes y consistentes.
-- **Axios**: Cliente HTTP para las peticiones a la API.
-- **React Router Dom**: Gestión de navegación y rutas.
-- **Recharts**: Visualización de datos y estadísticas.
+Esta es la interfaz de usuario de **PartsFastAPI**, diseñada como una Single Page Application (SPA) de alto rendimiento para la gestión administrativa de autopartes.
 
 ---
 
-## Características Implementadas
+## ⚡ Tecnologías y Herramientas
 
-- **Dashboard**: Vista general con estadísticas clave y alertas de stock.
-- **Gestión de Usuarios**: Registro, login y administración de cuentas.
-- **Catálogo de Productos**: Búsqueda avanzada con filtros por marca, categoría y vehículo.
-- **Módulo de Ventas**: Interfaz para registrar transacciones y gestionar clientes.
-- **Control de Inventario**: Historial de movimientos y ajustes de stock.
-- **Proveedores**: Gestión de contactos y órdenes de compra.
+- **Core**: **React 19** para una gestión de estado eficiente y **TypeScript** para un desarrollo robusto con tipado estricto.
+- **Build Tool**: **Vite**, optimizando los tiempos de compilación y recarga (HMR).
+- **UI/UX**: **Pico.css** para un diseño minimalista y centrado en la semántica, junto con **Lucide React** para una iconografía consistente.
+- **Data Handling**: **Axios** para el consumo de API y **Recharts** para el análisis visual de estadísticas y métricas.
+- **Navigation**: **React Router Dom** para la gestión de rutas complejas y navegación fluida.
 
 ---
 
-## Instalación y Desarrollo
+## 🛠️ Despliegue y Arquitectura Frontend
+
+### Soporte SPA en Docker (Nginx)
+Para garantizar una experiencia de usuario fluida, se implementó una configuración específica en **Nginx** (`nginx.conf`). Esto permite que **React Router** gestione las rutas internas, redirigiendo las peticiones al `index.html` y evitando errores 404 al refrescar el navegador en entornos de producción.
+
+### Estructura de Proyecto
+El código está organizado de forma modular para facilitar la escalabilidad y el mantenimiento:
+- `/api`: Configuración centralizada del cliente Axios y servicios de datos.
+- `/context`: Gestión de estados globales, como la persistencia de la sesión de autenticación.
+- `/pages`: Vistas principales de la aplicación, desacopladas de la lógica pesada de componentes.
+- `/components`: Elementos de UI reutilizables y atómicos.
+
+---
+
+## 📋 Funcionalidades Clave
+
+- **Dashboard Dinámico**: Visualización interactiva de métricas críticas y alertas automáticas de stock bajo.
+- **Búsqueda Avanzada**: Sistema de filtrado multidimensional parametrizado por marca, categoría y compatibilidad de vehículos.
+- **Gestión de Seguridad**: Flujos completos de autenticación (Login/Registro) con protección de rutas privadas (Auth Guards).
+
+---
+
+## 🚀 Instalación y Desarrollo
 
 ### Requisitos
-- Node.js (versión 18 o superior)
+- Node.js (v18+)
 - pnpm (recomendado) o npm
 
 ### Pasos
-1. Instalar dependencias:
+1. **Instalar dependencias**:
    ```bash
    pnpm install
    ```
-2. Iniciar el servidor de desarrollo:
+2. **Iniciar servidor de desarrollo**:
    ```bash
    pnpm dev
    ```
-3. Construir para producción:
+3. **Construir para producción**:
    ```bash
    pnpm build
    ```
 
 ---
 
-## Estructura de Carpetas
+## 💡 Observación Técnica
+La comunicación con el backend se realiza a través de `src/api/client.ts`. 
 
-```
-Frontend/
-├── src/
-│   ├── api/          # Cliente Axios configurado
-│   ├── components/   # Componentes reutilizables
-│   ├── context/      # Contextos globales (Auth)
-│   ├── pages/        # Vistas principales de la aplicación
-│   ├── assets/       # Imágenes y recursos estáticos
-│   └── App.tsx       # Configuración de rutas
-├── public/           # Archivos públicos
-└── index.html        # Plantilla principal
-```
-
----
-
-## Configuración de la API y Docker
-
-### Cliente API
-El frontend se comunica con el backend mediante un cliente Axios configurado en `src/api/client.ts`. 
-
-### Soporte SPA (Docker)
-Para el despliegue en Docker, se incluye un archivo `nginx.conf` que redirige todas las peticiones a `index.html`. Esto es esencial para que **React Router** funcione correctamente y no se produzcan errores 404 al recargar la página.
+> [!TIP]
+> **Mejor Práctica**: Asegúrate siempre de que la URL de la API se gestione mediante variables de entorno (ej. `import.meta.env.VITE_API_URL`). Esto permite una orquestación flexible entre entornos (desarrollo, staging, producción) sin modificar el código fuente.
 
 ---
 
 ## Estilo Visual
-
-Se utiliza **Pico.css** para asegurar un diseño limpio y moderno sin la sobrecarga de frameworks más pesados. La paleta de colores es profesional y está adaptada para largas jornadas de trabajo en entornos administrativos.
+Se utiliza **Pico.css** para asegurar un diseño limpio y moderno sin la sobrecarga de frameworks más pesados. La interfaz está optimizada para la productividad administrativa, ofreciendo una experiencia profesional y ágil.

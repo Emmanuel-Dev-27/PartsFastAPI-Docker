@@ -1,26 +1,26 @@
-# AUTO CARE MARGARITA: Backend
+# ⚙️ PartsFastAPI: High-Performance Backend (FastAPI + SQLModel)
 
-El backend de **AUTO CARE MARGARITA** es un API REST robusto y escalable diseñado para gestionar toda la lógica de negocio del sistema de autopartes.
-
----
-
-## Características Técnicas
-
-- **Autenticación**: Sistema JWT con hashing Argon2 para máxima seguridad.
-- **Gestión de Catálogo**: Soporte para SKUs, códigos de fabricante y compatibilidad vehicular.
-- **Inventario**: Control de stock en tiempo real con disparadores de alertas.
-- **Ventas y Compras**: Procesamiento de transacciones con actualización automática de existencias.
-- **Auditoría**: Registro detallado de acciones críticas para seguridad y control.
+El núcleo de **PartsFastAPI** es una API REST robusta y scalables diseñada bajo los principios de código limpio y arquitectura modular para la gestión integral de autopartes.
 
 ---
 
-## Tecnologías
+## 🛠️ Stack Tecnológico y Seguridad
 
-- **Framework**: [FastAPI](https://fastapi.tiangolo.com/)
-- **ORM**: [SQLModel](https://sqlmodel.tiangolo.com/) (SQLAlchemy + Pydantic)
-- **Base de Datos**: PostgreSQL (Soporta SQLite para desarrollo)
-- **Seguridad**: PyJWT y Argon2
-- **Testing**: Pytest con cobertura de código
+- **Framework**: **FastAPI**, aprovechando la programación asíncrona para manejar alta concurrencia de forma eficiente.
+- **ORM**: **SQLModel**, integrando lo mejor de SQLAlchemy y Pydantic para garantizar un tipado estricto de extremo a extremo.
+- **Base de Datos**: **PostgreSQL** (Producción) con soporte para migraciones ágiles y consistencia de datos.
+- **Seguridad de Grado Industrial**:
+    - Autenticación robusta mediante **JWT** (JSON Web Tokens).
+    - Hashing de credenciales con **Argon2**, cumpliendo con los estándares modernos de ciberseguridad.
+
+---
+
+## 🚀 Logros de Ingeniería (Highlights)
+
+- **Diseño de Modelo Relacional Complejo**: Implementación de un esquema ERD optimizado que gestiona múltiples relaciones críticas entre Usuarios, Productos, Compatibilidad Vehicular e Inventario.
+- **Automatización de Datos**: Desarrollo de scripts de población de datos sintéticos (`fake_data`) para agilizar los entornos de prueba y el desarrollo local.
+- **Arquitectura Limpia**: Organización del código siguiendo una clara separación de responsabilidades (CRUD, API, Core, DB), lo que facilita el mantenimiento y la escalabilidad técnica.
+- **Testing & Calidad**: Implementación de una suite de pruebas con **Pytest**, asegurando la integridad funcional de las rutas críticas del sistema.
 
 ---
 
@@ -146,35 +146,37 @@ python -m app.fake_data
 
 ---
 
-## API Endpoints
+## 🚦 API Endpoints
 
-La documentación interactiva está disponible una vez iniciado el servidor:
-- **Swagger UI**: `http://localhost:8000/docs`
-- **ReDoc**: `http://localhost:8000/redoc`
+La documentación interactiva permite explorar y probar la API en tiempo real:
+- **Swagger UI**: `http://localhost:8000/docs` — Dashboard interactivo para pruebas de endpoints.
+- **ReDoc**: `http://localhost:8000/redoc` — Documentación estática detallada.
 
 ### Módulos Principales:
-- `/auth`: Registro, login y gestión de usuarios.
-- `/productos`: CRUD de catálogo y compatibilidades.
-- `/inventario`: Movimientos, ajustes y alertas.
-- `/ventas`: Registro y consulta de transacciones.
-- `/proveedores` & `/ordenes-compra`: Gestión de abastecimiento.
-- `/reportes`: Estadísticas y análisis financiero.
+- **Auth**: Registro, login y flujos de seguridad JWT.
+- **Productos**: Gestión avanzada de catálogo y compatibilidades.
+- **Inventario**: Control de movimientos, ajustes y sistema de alertas automáticas.
+- **Ventas**: Procesamiento de transacciones y consulta de historial.
+- **Abastecimiento**: Control de proveedores y órdenes de compra.
+- **Análisis**: Generación de estadísticas y reportes financieros.
 
 ---
 
-## Estructura del Código
+## 📂 Estructura del Proyecto
+
+El código está estructurado de forma modular para facilitar la escalabilidad:
 
 ```
 Backend/
 ├── app/
-│   ├── api/          # Rutas y controladores del API
-│   ├── auth/         # Lógica de seguridad y JWT
-│   ├── core/         # Configuración global
-│   ├── crud/         # Operaciones de base de datos
-│   ├── db/           # Modelos SQLModel y sesión
-│   └── main.py       # Punto de entrada FastAPI
-├── tests/            # Tests unitarios e integración
-└── requirements.txt  # Dependencias del proyecto
+│   ├── api/          # Controladores de rutas y endpoints
+│   ├── auth/         # Lógica de seguridad y gestión de tokens
+│   ├── core/         # Configuración global y constantes
+│   ├── crud/         # Abstracción de operaciones de base de datos
+│   ├── db/           # Definición de modelos SQLModel y sesión
+│   └── main.py       # Punto de entrada de la aplicación FastAPI
+├── tests/            # Tests unitarios y de integración (Pytest)
+└── requirements.txt  # Gestión de dependencias
 ```
 
 ---

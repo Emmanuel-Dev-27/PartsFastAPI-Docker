@@ -1,6 +1,24 @@
-# AUTO CARE MARGARITA
+# PartsFastAPI: Sistema Integral de Gestión para Autopartes
 
-Bienvenido a **PartsFastAPI**, una solución integral para el control de inventario, ventas y proveedores diseñada especialmente para el sector de autopartes. Este proyecto combina la potencia de un backend moderno con un frontend ágil para ofrecer una experiencia de gestión profesional y escalable.
+Bienvenido a **PartsFastAPI**, una solución integral para el control de inventario, ventas y proveedores diseñada especialmente para el sector de autopartes. Este proyecto **optimiza el ciclo de ventas e inventario mediante una arquitectura moderna de microservicios**, ofreciendo una experiencia de gestión profesional y escalable.
+
+---
+
+## Características Principales
+
+- **Gestión de Inventario**: Control de stock en tiempo real con alertas de reposición automáticas.
+- **Catálogo Detallado**: Gestión de compatibilidad de vehículos y categorización de productos universales.
+- **Ciclo de Compras**: Automatización de órdenes de compra y gestión centralizada de proveedores.
+- **Punto de Venta (POS)**: Registro ágil de ventas, gestión de clientes y programas de fidelización.
+- **Reportería Avanzada**: Análisis financiero detallado y métricas de rotación de inventario.
+
+---
+
+## Highlights Técnicos
+
+- **Dockerización Completa**: Despliegue automatizado y orquestado de entornos (Frontend, Backend, PostgreSQL), reduciendo el tiempo de configuración inicial a minutos.
+- **Seguridad Robusta**: Implementación de autenticación mediante **JWT** y hashing de contraseñas con **Argon2**, garantizando la protección de datos sensibles.
+- **Arquitectura Tipada**: Uso extensivo de **TypeScript** en el frontend y **SQLModel** en el backend para asegurar la integridad de los datos y facilitar el mantenimiento.
 
 ---
 
@@ -8,15 +26,15 @@ Bienvenido a **PartsFastAPI**, una solución integral para el control de inventa
 
 El repositorio está dividido en dos componentes principales:
 
-### [Backend](file:///home/encr/Programacion/Portafolio/PartsFastAPI/Backend)
+### [Backend](./Backend)
 Desarrollado con **FastAPI** y **SQLModel**, se encarga de la lógica de negocio, persistencia de datos y seguridad.
 - **Tecnologías**: Python 3.10+, FastAPI, SQLModel (Alchemy/Pydantic), PostgreSQL, JWT, Argon2.
-- [Ver documentación detallada del Backend](file:///home/encr/Programacion/Portafolio/PartsFastAPI/Backend/README.md)
+- [Ver documentación detallada del Backend](./Backend/README.md)
 
-### [Frontend](file:///home/encr/Programacion/Portafolio/PartsFastAPI/Frontend)
+### [Frontend](./Frontend)
 Una interfaz de usuario moderna construida con **React** y **Vite**.
 - **Tecnologías**: React 19, TypeScript, Pico.css, Lucide React, Axios.
-- [Ver documentación detallada del Frontend](file:///home/encr/Programacion/Portafolio/PartsFastAPI/Frontend/README.md)
+- [Ver documentación detallada del Frontend](./Frontend/README.md)
 
 ---
 
@@ -56,6 +74,13 @@ cp .env.example .env
 python -m app.initial_data  # Crea usuario admin/admin (automático en Docker)
 fastapi dev main.py
 ```
+
+#### Variables de Entorno (.env)
+Asegúrate de configurar las siguientes variables en tu archivo `.env`:
+- `DATABASE_URL`: URL de conexión a PostgreSQL.
+- `SECRET_KEY`: Clave secreta para la firma de tokens JWT (CRITICAL: cambiar en producción).
+- `ALGORITHM`: Algoritmo de cifrado (por defecto HS256).
+- `ACCESS_TOKEN_EXPIRE_MINUTES`: Tiempo de expiración de la sesión.
 
 ### 3. Configuración del Frontend
 ```bash
@@ -117,13 +142,14 @@ El servicio `db` debe mostrar "(healthy)".
 
 ---
 
-## Características Principales
+---
 
-- **Gestión de Inventario**: Control de stock con alertas automáticas.
-- **Catálogo Detallado**: Compatibilidad de vehículos y productos universales.
-- **Ciclo de Compras**: Órdenes de compra y gestión de proveedores.
-- **Punto de Venta**: Registro de ventas y fidelización de clientes.
-- **Reportería**: Análisis financiero y de rotación de inventario.
+## Aprendizajes
+
+Este proyecto ha sido fundamental para consolidar habilidades avanzadas en:
+- **Orquestación de Microservicios**: Dominio de Docker y Docker Compose para entornos de desarrollo y producción consistentes.
+- **Gestión de Estados Modernos**: Implementación de flujos de datos complejos y estados globales utilizando React 19.
+- **Diseño de APIs Escalables**: Estructuración de endpoints siguiendo las mejores prácticas de FastAPI y SQLModel.
 
 ---
 
@@ -131,4 +157,4 @@ El servicio `db` debe mostrar "(healthy)".
 
 Este proyecto fue desarrollado como parte del curso de Análisis y Diseño de Sistemas.
 
-- Licencia: MIT
+- **Licencia**: MIT
