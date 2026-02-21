@@ -221,9 +221,13 @@ export default function AddProductModal({ isOpen, onClose, onSuccess }: AddProdu
             </label>
           </div>
 
-          <footer>
-            <button type="button" className="secondary" onClick={onClose} disabled={loading}>Cancelar</button>
-            <button type="submit" aria-busy={loading}>Catalogar Producto</button>
+          <footer className="grid" style={{ gap: '1rem' }}>
+            <button type="button" className="secondary" onClick={onClose} disabled={loading}>
+              Cancelar
+            </button>
+            <button type="submit" aria-busy={loading}>
+              Catalogar Producto
+            </button>
           </footer>
         </form>
       </article>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Search, ShoppingCart, Plus, Minus, Trash2, CreditCard, Banknote } from 'lucide-react';
 import client from '../api/client';
+import ProductDetailsModal from '../components/ProductDetailsModal';
 
 interface Product {
   id: number;
@@ -30,6 +31,7 @@ export default function Sales() {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [saleSuccess, setSaleSuccess] = useState(false);
+  const [selectedProductDetails, setSelectedProductDetails] = useState<any>(null);
 
   // New Customer Modal
   const [showCustomerModal, setShowCustomerModal] = useState(false);
@@ -278,7 +280,15 @@ export default function Sales() {
                     borderBottom: '1px solid var(--pico-muted-border-color)'
                   }}
                 >
-                  <span>{p.nombre} <small>({p.sku})</small></span>
+                  <span
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedProductDetails(p);
+                    }}
+                    style={{ cursor: 'pointer', textDecoration: 'underline' }}
+                  >
+                    {p.nombre} <small>({p.sku})</small>
+                  </span>
                   <strong>${p.precio_venta}</strong>
                 </div>
               ))}
@@ -301,7 +311,15 @@ export default function Sales() {
             <tbody>
               {cart.map(item => (
                 <tr key={item.id}>
-                  <td>{item.nombre}</td>
+                  <td>
+                    <a
+                      href="#"
+                      onClick={(e) => { e.preventDefault(); setSelectedProductDetails(item); }}
+                      style={{ textDecoration: 'none', color: 'inherit', fontWeight: 500 }}
+                    >
+                      {item.nombre}
+                    </a>
+                  </td>
                   <td>${item.precio_venta}</td>
                   <td style={{ width: '150px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -438,6 +456,12 @@ export default function Sales() {
           </footer>
         </article>
       </aside>
+
+      <ProductDetailsModal
+        isOpen={!!selectedProductDetails}
+        onClose={() => setSelectedProductDetails(null)}
+        product={selectedProductDetails}
+      />
     </div>
   );
 }
